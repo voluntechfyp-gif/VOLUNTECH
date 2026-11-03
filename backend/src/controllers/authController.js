@@ -112,3 +112,4 @@ module.exports = {
   logout,
   getMe,
 };
+
