@@ -1,6 +1,5 @@
 const express = require('express');
 const { sendSuccess } = require('../utils/response');
-
 const modelTestRoutes = require('./modelTestRoutes');
 
 const router = express.Router();
@@ -21,8 +20,12 @@ router.get('/health', (req, res) => {
   return sendSuccess(res, healthData, 'Server is healthy and running smoothly');
 });
 
+// Development testing routes for schema validation in Postman
+if (process.env.NODE_ENV !== 'production') {
+  router.use('/test-models', modelTestRoutes);
+}
+
 // Future sub-routes (e.g. authRoutes, userRoutes) will be mounted here
 // router.use('/auth', authRoutes);
 
 module.exports = router;
-
