@@ -2,6 +2,7 @@ const express = require('express');
 const authController = require('../controllers/authController');
 const { validateRegister, validateLogin } = require('../middleware/validate');
 const { protect } = require('../middleware/authMiddleware');
+const rbacMiddleware = require('../middleware/rbacMiddleware');
 
 const router = express.Router();
 
@@ -40,5 +41,28 @@ router.post('/logout', authController.logout);
  */
 router.get('/me', protect, authController.getMe);
 
-module.exports = router;
+/**
+ * @route   GET /api/v1/auth/test/student-only
+ * @desc    [TEMPORARY] Test route to verify Student RBAC access in Postman
+ * @access  Private (Student only)
+ */
+router.get(
+  '/test/student-only',
+  protect,
+  rbacMiddleware('Student'),
+  authController.testStudentOnly
+);
 
+/**
+ * @route   GET /api/v1/auth/test/admin-only
+ * @desc    [TEMPORARY] Test route to verify Admin RBAC access in Postman
+ * @access  Private (UniversityAdmin, SystemAdmin only)
+ */
+router.get(
+  '/test/admin-only',
+  protect,
+  rbacMiddleware('UniversityAdmin', 'SystemAdmin'),
+  authController.testAdminOnly
+);
+
+module.exports = router;

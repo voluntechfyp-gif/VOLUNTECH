@@ -105,11 +105,50 @@ const getMe = asyncHandler(async (req, res) => {
   return sendSuccess(res, data, 'User profile retrieved successfully.', 200);
 });
 
+/**
+ * [TEMPORARY TEST ROUTE] Accessible only by Student role
+ * GET /api/v1/auth/test/student-only
+ */
+const testStudentOnly = asyncHandler(async (req, res) => {
+  return sendSuccess(
+    res,
+    {
+      user: {
+        id: req.user._id,
+        name: req.user.name,
+        role: req.user.role,
+      },
+    },
+    '[TEMPORARY] Access granted: You are authorized as a Student.',
+    200
+  );
+});
+
+/**
+ * [TEMPORARY TEST ROUTE] Accessible only by Admin roles (UniversityAdmin, SystemAdmin)
+ * GET /api/v1/auth/test/admin-only
+ */
+const testAdminOnly = asyncHandler(async (req, res) => {
+  return sendSuccess(
+    res,
+    {
+      user: {
+        id: req.user._id,
+        name: req.user.name,
+        role: req.user.role,
+      },
+    },
+    '[TEMPORARY] Access granted: You are authorized as an Admin.',
+    200
+  );
+});
+
 module.exports = {
   register,
   login,
   refresh,
   logout,
   getMe,
+  testStudentOnly,
+  testAdminOnly,
 };
-
