@@ -4,7 +4,9 @@ const { User } = require('../models');
 
 /**
  * Authentication Middleware
- * Protects endpoints by verifying the incoming JWT Bearer token.
+ * Reads Authorization: Bearer <token>, verifies JWT, loads user,
+ * rejects if not found (401), inactive (403), or suspended (403),
+ * and attaches req.user.
  */
 const protect = async (req, res, next) => {
   try {
@@ -69,5 +71,5 @@ const protect = async (req, res, next) => {
 
 module.exports = {
   protect,
+  authMiddleware: protect,
 };
-
