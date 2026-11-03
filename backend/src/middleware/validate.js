@@ -132,3 +132,4 @@ module.exports = {
   validateRegister,
   validateLogin,
 };
+
