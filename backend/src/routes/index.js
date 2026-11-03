@@ -1,6 +1,8 @@
 const express = require('express');
 const { sendSuccess } = require('../utils/response');
 
+const modelTestRoutes = require('./modelTestRoutes');
+
 const router = express.Router();
 
 /**
