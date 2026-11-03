@@ -1,0 +1,53 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+const morgan = require('morgan');
+
+const logger = require('./utils/logger');
+const apiRoutes = require('./routes');
+const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+
+const app = express();
+
+// Security HTTP headers
+app.use(helmet());
+
+// CORS configuration
+const allowedOrigin = process.env.CLIENT_URL || 'http://localhost:3000';
+app.use(
+  cors({
+    origin: allowedOrigin,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+// Body parsers
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Cookie parser for JWT in HTTP-only cookies
+app.use(cookieParser());
+
+// HTTP request logger via Morgan streaming to Winston
+app.use(
+  morgan(':method :url :status :res[content-length] - :response-time ms', {
+    stream: logger.stream,
+    // Do not log test routes if automated tests run in future
+    skip: () => process.env.NODE_ENV === 'test',
+  })
+);
+
+// Mount main API v1 router
+app.use('/api/v1', apiRoutes);
+
+// Catch 404 and forward to central error handler
+app.use(notFoundHandler);
+
+// Centralized error handler
+app.use(errorHandler);
+
+module.exports = app;
+
