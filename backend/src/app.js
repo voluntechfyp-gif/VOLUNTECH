@@ -49,5 +49,11 @@ app.use(notFoundHandler);
 // Centralized error handler
 app.use(errorHandler);
 
+// Serve uploaded files when using local storage
+if (process.env.MULTER_STORAGE === 'local') {
+  const path = require('path');
+  app.use('/uploads', express.static(path.join(__dirname, '../../uploads')));
+}
+
 module.exports = app;
 

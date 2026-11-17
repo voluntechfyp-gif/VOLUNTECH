@@ -99,3 +99,4 @@ const seedDatabase = async () => {
 
 // Execute seed function
 seedDatabase();
+
