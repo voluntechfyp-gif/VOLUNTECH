@@ -2,6 +2,11 @@ const express = require('express');
 const { sendSuccess } = require('../utils/response');
 const authRoutes = require('./authRoutes');
 const modelTestRoutes = require('./modelTestRoutes');
+const adminRoutes = require('./adminRoutes');
+const skillTagRoutes = require('./skillTagRoutes');
+const studentRoutes = require('./studentRoutes');
+const eventRoutes = require('./eventRoutes');
+const rsvpRoutes = require('./rsvpRoutes');
 
 const router = express.Router();
 
@@ -23,6 +28,21 @@ router.get('/health', (req, res) => {
 
 // Authentication routes
 router.use('/auth', authRoutes);
+
+// Admin routes (NGO review + skill-tags management)
+router.use('/admin', adminRoutes);
+
+// Public skill-tags listing
+router.use('/skill-tags', skillTagRoutes);
+
+// Student profile management
+router.use('/students', studentRoutes);
+
+// Events CRUD (public GET, NGO POST/PATCH/DELETE)
+router.use('/events', eventRoutes);
+
+// RSVP / applicant management
+router.use('/rsvp', rsvpRoutes);
 
 // Development testing routes for schema validation in Postman
 if (process.env.NODE_ENV !== 'production') {
