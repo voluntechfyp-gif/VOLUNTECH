@@ -1,4 +1,342 @@
-# VOLUNTECH
+# 🤝 VOLUNTECH
 
-backend/ - Node.js, Express, MongoDB API
-frontend/ - React app (coming soon)
+**AI-Powered Volunteer Management Platform**
+
+> Connecting university students with NGOs for verified, skill-matched volunteering opportunities.
+
+[![JavaScript](https://img.shields.io/badge/Backend-Node.js-339933?logo=node.js&logoColor=white)]()
+[![Express](https://img.shields.io/badge/Framework-Express%204-000000?logo=express)]()
+[![MongoDB](https://img.shields.io/badge/Database-MongoDB-47A248?logo=mongodb&logoColor=white)]()
+[![License](https://img.shields.io/badge/License-ISC-blue)]()
+
+---
+
+## 📋 Table of Contents
+
+- [About](#-about)
+- [Tech Stack](#-tech-stack)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+- [Environment Variables](#-environment-variables)
+- [API Reference](#-api-reference)
+- [Sprint Progress](#-sprint-progress)
+- [Contributors](#-contributors)
+
+---
+
+## 🎯 About
+
+**VOLUNTECH** is a full-stack platform designed to streamline volunteer management between universities, NGOs, and students. The system provides:
+
+- **Role-based access** for Students, NGOs, University Admins, and System Admins
+- **NGO verification pipeline** with admin approval workflows and email notifications
+- **Event discovery** with GeoJSON location search, skill-tag filtering, and cursor pagination
+- **Atomic RSVP system** with concurrency-safe capacity management
+- **Immutable audit logging** for all privileged operations
+- **JWT authentication** with secure refresh-token rotation (HttpOnly cookies)
+
+---
+
+## 🛠 Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Runtime** | Node.js |
+| **Framework** | Express 4 |
+| **Database** | MongoDB + Mongoose ODM |
+| **Auth** | JWT (access + refresh tokens), bcrypt (cost 12) |
+| **File Upload** | Multer (local storage / AWS S3) |
+| **Email** | SendGrid |
+| **Security** | Helmet, CORS, HttpOnly cookies |
+| **Logging** | Winston + Morgan |
+| **Validation** | express-validator |
+
+---
+
+## 📁 Project Structure
+
+```
+VOLUNTECH/
+├── backend/
+│   ├── src/
+│   │   ├── config/          # Database connection
+│   │   │   └── db.js
+│   │   ├── controllers/     # Route handlers
+│   │   │   ├── authController.js
+│   │   │   ├── adminNgoController.js
+│   │   │   ├── skillTagController.js
+│   │   │   ├── studentProfileController.js
+│   │   │   ├── eventController.js
+│   │   │   └── rsvpController.js
+│   │   ├── middleware/       # Auth, RBAC, validation, errors
+│   │   │   ├── authMiddleware.js
+│   │   │   ├── rbacMiddleware.js
+│   │   │   ├── validate.js
+│   │   │   └── errorHandler.js
+│   │   ├── models/           # Mongoose schemas
+│   │   │   ├── User.js
+│   │   │   ├── StudentProfile.js
+│   │   │   ├── NGOProfile.js
+│   │   │   ├── UniversityAdminProfile.js
+│   │   │   ├── SkillTag.js
+│   │   │   ├── Event.js
+│   │   │   ├── RSVP.js
+│   │   │   ├── AuditLog.js
+│   │   │   └── Otp.js
+│   │   ├── routes/           # Express routers
+│   │   │   ├── index.js
+│   │   │   ├── authRoutes.js
+│   │   │   ├── adminRoutes.js
+│   │   │   ├── skillTagRoutes.js
+│   │   │   ├── studentRoutes.js
+│   │   │   ├── eventRoutes.js
+│   │   │   └── rsvpRoutes.js
+│   │   ├── services/         # Business logic
+│   │   │   ├── authService.js
+│   │   │   └── auditLogger.js
+│   │   ├── seed/             # Database seeding
+│   │   │   └── seed.js
+│   │   ├── utils/            # Helpers & utilities
+│   │   │   ├── AppError.js
+│   │   │   ├── asyncHandler.js
+│   │   │   ├── emailHelper.js
+│   │   │   ├── fileUpload.js
+│   │   │   ├── jwtHelper.js
+│   │   │   ├── logger.js
+│   │   │   └── response.js
+│   │   ├── app.js            # Express app setup
+│   │   └── server.js         # Entry point
+│   ├── uploads/              # Local file uploads (gitignored)
+│   ├── logs/                 # Winston log files
+│   ├── .env                  # Environment variables (not committed)
+│   ├── .env.example          # Template for .env
+│   └── package.json
+├── frontend/                 # React app (coming soon)
+└── README.md
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- **Node.js** v18+
+- **MongoDB** (local or Atlas)
+- **Git**
+
+### Installation
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/voluntechfyp-gif/VOLUNTECH.git
+cd VOLUNTECH/backend
+
+# 2. Install dependencies
+npm install
+
+# 3. Set up environment variables
+cp .env.example .env
+# Edit .env with your values (see section below)
+
+# 4. Seed the database (creates admin accounts)
+npm run seed
+
+# 5. Start the development server
+npm run dev
+```
+
+The server will start at `http://localhost:5000`.  
+Health check: `GET http://localhost:5000/api/v1/health`
+
+---
+
+## 🔐 Environment Variables
+
+Create a `.env` file in `backend/` with the following:
+
+```env
+# Server
+PORT=5000
+NODE_ENV=development
+CLIENT_URL=http://localhost:3000
+
+# Database
+MONGODB_URI=mongodb://localhost:27017/voluntech
+
+# JWT
+JWT_SECRET=your_jwt_access_secret
+JWT_ACCESS_SECRET=your_jwt_access_secret
+JWT_ACCESS_EXPIRES_IN=1h
+JWT_REFRESH_SECRET=your_jwt_refresh_secret
+JWT_REFRESH_EXPIRES_IN=7d
+
+# Security
+BCRYPT_SALT_ROUNDS=12
+
+# Seed Credentials
+SEED_SYSTEM_ADMIN_EMAIL=admin@voluntech.org
+SEED_SYSTEM_ADMIN_PASSWORD=AdminPassword123!
+SEED_UNI_ADMIN_EMAIL=uniadmin@nust.edu.pk
+SEED_UNI_ADMIN_PASSWORD=UniAdminPassword123!
+
+# File Upload (Sprint 2)
+MULTER_STORAGE=local
+LOCAL_UPLOAD_PATH=uploads/
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_REGION=
+AWS_S3_BUCKET=
+
+# Email (Sprint 2)
+SENDGRID_API_KEY=
+FROM_EMAIL=no-reply@voluntech.org
+
+# OTP (Sprint 2)
+OTP_EXPIRY_MIN=15
+```
+
+---
+
+## 📡 API Reference
+
+Base URL: `http://localhost:5000/api/v1`
+
+### 🏥 Health Check
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/health` | Public | Server status and uptime |
+
+### 🔑 Authentication
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `POST` | `/auth/register` | Public | Register (Student or NGO) |
+| `POST` | `/auth/login` | Public | Login → access token + refresh cookie |
+| `POST` | `/auth/refresh` | Public | Rotate refresh token |
+| `POST` | `/auth/logout` | Public | Clear refresh cookie |
+| `GET` | `/auth/me` | Private | Get current user + profile |
+
+### 🔖 Skill Tags
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/skill-tags` | Public | List all active tags (filter: `?category=`) |
+| `POST` | `/admin/skill-tags` | Admin | Create a tag |
+| `PATCH` | `/admin/skill-tags/:id` | Admin | Update a tag |
+| `DELETE` | `/admin/skill-tags/:id` | Admin | Deactivate a tag |
+
+### 🎓 Student Profile
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/students/profile` | Student | Get my profile |
+| `PATCH` | `/students/profile` | Student | Update profile (validates tags against taxonomy) |
+
+### 🏢 Admin – NGO Review
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/admin/ngo/pending` | Admin | List pending NGO registrations |
+| `PATCH` | `/admin/ngo/:id/approve` | Admin | Approve NGO (sends email) |
+| `PATCH` | `/admin/ngo/:id/reject` | Admin | Reject NGO (sends email) |
+
+### 📄 NGO Document Upload
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `POST` | `/ngo/upload-doc` | NGO | Upload registration document (PDF/image) |
+
+### 🔒 Password Recovery & Suspension
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `POST` | `/auth/forgot-password` | Public | Request OTP via email |
+| `POST` | `/auth/reset-password` | Public | Reset password with OTP |
+| `PATCH` | `/admin/user/:id/suspend` | Admin | Toggle user suspension |
+
+### 📅 Events
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/events` | Public | List events (cursor pagination, geo-search, filters) |
+| `GET` | `/events/:id` | Public | Get event details |
+| `POST` | `/events` | NGO (Approved) | Create an event |
+| `PATCH` | `/events/:id` | NGO (Owner) | Update an event |
+| `DELETE` | `/events/:id` | NGO (Owner) | Cancel an event |
+
+**Events query parameters:**
+- `cursor` – last item `_id` from previous page
+- `limit` – page size (default 20, max 100)
+- `city` – filter by city
+- `skillTag` – filter by SkillTag ObjectId
+- `lng`, `lat`, `radius` – geo-search (radius in km, default 50)
+
+### 🎟 RSVP & Applicant Management
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `POST` | `/rsvp/:eventId/apply` | Student | Apply to event (atomic capacity check) |
+| `DELETE` | `/rsvp/:eventId/withdraw` | Student | Withdraw RSVP |
+| `GET` | `/rsvp/my-applications` | Student | List my applications |
+| `GET` | `/rsvp/:eventId/applicants` | NGO (Owner) | List applicants for an event |
+| `PATCH` | `/rsvp/:eventId/respond/:rsvpId` | NGO (Owner) | Accept or reject applicant |
+
+---
+
+## 📊 Sprint Progress
+
+### ✅ Sprint 1 – Foundation & Auth
+> Server setup, models, JWT auth flow, RBAC middleware, admin seeding
+
+| Ticket | Feature | Status |
+|--------|---------|--------|
+| VT-BE-01 | Server & DB setup, health check | ✅ Done |
+| VT-BE-02 | User, Student, NGO, UniversityAdmin models | ✅ Done |
+| VT-BE-03 | Register, login, refresh, logout with JWT | ✅ Done |
+| VT-BE-04 | RBAC middleware & admin seeding script | ✅ Done |
+
+### ✅ Sprint 2 – File Upload, Audit & Admin Workflows
+> Multer uploads, immutable audit log, NGO approval pipeline, password recovery
+
+| Ticket | Feature | Status |
+|--------|---------|--------|
+| VT-BE-05 | Multer file upload service (local/S3) | ✅ Done |
+| VT-BE-06 | Write-once audit logger | ✅ Done |
+| VT-BE-07 | Admin NGO review + SendGrid emails | ✅ Done |
+| VT-BE-08 | Password recovery (OTP) & user suspension | ✅ Done |
+
+### ✅ Sprint 3 – Profiles, Events & RSVPs
+> Skill taxonomy, student profiles, GeoJSON events, atomic RSVPs
+
+| Ticket | Feature | Status |
+|--------|---------|--------|
+| VT-BE-09 | SkillTags taxonomy CRUD | ✅ Done |
+| VT-BE-10 | Student profile management | ✅ Done |
+| VT-BE-11 | Events CRUD with GeoJSON & cursor pagination | ✅ Done |
+| VT-BE-12 | Atomic RSVP & applicant management | ✅ Done |
+
+### 🔜 Sprint 4 – Coming Soon
+> Hours logging, certificates, notifications, dashboard analytics
+
+---
+
+## 👥 Contributors
+
+| Name | Role | GitHub |
+|------|------|--------|
+| **Abu Bakar Rasheed** | Backend Developer | [@AbubakarTechy](https://github.com/AbubakarTechy) |
+| **Team Member** | Frontend Developer | Coming soon |
+
+---
+
+## 📄 License
+
+This project is licensed under the **ISC License**.
+
+---
+
+<p align="center">
+  Built with ❤️ for the Final Year Project
+</p>
