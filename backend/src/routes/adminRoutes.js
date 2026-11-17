@@ -2,6 +2,7 @@ const express = require('express');
 const { protect } = require('../middleware/authMiddleware');
 const rbacMiddleware = require('../middleware/rbacMiddleware');
 const { getPending, approve, reject } = require('../controllers/adminNgoController');
+const { createSkillTag, updateSkillTag, deleteSkillTag } = require('../controllers/skillTagController');
 
 const router = express.Router();
 
@@ -9,9 +10,14 @@ const router = express.Router();
 router.use(protect);
 router.use(rbacMiddleware('UniversityAdmin', 'SystemAdmin'));
 
+// ── NGO review ───────────────────────────────────────
 router.get('/ngo/pending', getPending);
 router.patch('/ngo/:id/approve', approve);
 router.patch('/ngo/:id/reject', reject);
 
-module.exports = router;
+// ── Skill-tags taxonomy management ───────────────────
+router.post('/skill-tags', createSkillTag);
+router.patch('/skill-tags/:id', updateSkillTag);
+router.delete('/skill-tags/:id', deleteSkillTag);
 
+module.exports = router;

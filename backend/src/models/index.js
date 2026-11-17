@@ -2,11 +2,16 @@ const User = require('./User');
 const StudentProfile = require('./StudentProfile');
 const NGOProfile = require('./NGOProfile');
 const UniversityAdminProfile = require('./UniversityAdminProfile');
+const SkillTag = require('./SkillTag');
+const Event = require('./Event');
+const RSVP = require('./RSVP');
 
 module.exports = {
   User,
   StudentProfile,
   NGOProfile,
   UniversityAdminProfile,
+  SkillTag,
+  Event,
+  RSVP,
 };
-

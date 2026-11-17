@@ -17,7 +17,7 @@ async function logAction({ userId, action, collection, documentId, before, after
     const entry = new AuditLog({
       userId,
       action,
-      collection,
+      targetCollection: collection,
       documentId,
       before,
       after,
