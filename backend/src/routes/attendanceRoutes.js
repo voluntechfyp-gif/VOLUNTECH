@@ -5,6 +5,7 @@ const {
   generateQR,
   checkIn,
   checkOut,
+  manualOverride,
   getLiveCount,
 } = require('../controllers/attendanceController');
 
@@ -24,7 +25,7 @@ router.get(
 
 /**
  * @route   POST /api/v1/attendance/check-in/:eventId
- * @desc    Student checks in with TOTP token
+ * @desc    Student checks in with TOTP token + GPS coordinates (50m geofence, accuracy <= 20m)
  * @access  Private (Student)
  */
 router.post(
@@ -36,7 +37,7 @@ router.post(
 
 /**
  * @route   POST /api/v1/attendance/check-out/:eventId
- * @desc    Student checks out with TOTP token
+ * @desc    Student checks out with TOTP token + GPS coordinates (50m geofence, accuracy <= 20m)
  * @access  Private (Student)
  */
 router.post(
@@ -44,6 +45,26 @@ router.post(
   protect,
   rbacMiddleware('Student'),
   checkOut
+);
+
+/**
+ * @route   POST /api/v1/attendance/manual-override
+ * @route   POST /api/v1/attendance/manual-override/:eventId
+ * @desc    NGO / Admin manual attendance override with audit trail
+ * @access  Private (NGO, UniversityAdmin, SystemAdmin)
+ */
+router.post(
+  '/manual-override',
+  protect,
+  rbacMiddleware('NGO', 'UniversityAdmin', 'SystemAdmin'),
+  manualOverride
+);
+
+router.post(
+  '/manual-override/:eventId',
+  protect,
+  rbacMiddleware('NGO', 'UniversityAdmin', 'SystemAdmin'),
+  manualOverride
 );
 
 /**
