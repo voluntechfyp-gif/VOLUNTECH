@@ -283,6 +283,16 @@ Base URL: `http://localhost:5000/api/v1`
 | `GET` | `/rsvp/:eventId/applicants` | NGO (Owner) | List applicants for an event |
 | `PATCH` | `/rsvp/:eventId/respond/:rsvpId` | NGO (Owner) | Accept or reject applicant |
 
+### 📍 Attendance, QR & Geofence (Anti-Fraud)
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/attendance/qr-generate/:eventId` | NGO (Owner) | Generate rotating 30s TOTP QR code (base64) |
+| `POST` | `/attendance/check-in/:eventId` | Student | Check in with TOTP token + GPS (50m geofence, accuracy ≤ 20m) |
+| `POST` | `/attendance/check-out/:eventId` | Student | Check out with TOTP token + GPS (50m geofence, accuracy ≤ 20m) |
+| `POST` | `/attendance/manual-override` | NGO / Admin | Manual attendance override with audit trail (`method: 'manual_override'`) |
+| `GET` | `/attendance/live/:eventId` | Public | Live attendance count & stats |
+
 ---
 
 ## 📊 Sprint Progress
@@ -317,8 +327,25 @@ Base URL: `http://localhost:5000/api/v1`
 | VT-BE-11 | Events CRUD with GeoJSON & cursor pagination | ✅ Done |
 | VT-BE-12 | Atomic RSVP & applicant management | ✅ Done |
 
-### 🔜 Sprint 4 – Coming Soon
-> Hours logging, certificates, notifications, dashboard analytics
+### ✅ Sprint 4 – QR Attendance & WebSockets
+> 30s rotating TOTP QR codes, check-in/out, live Socket.io broadcaster
+
+| Ticket | Feature | Status |
+|--------|---------|--------|
+| VT-BE-13 | Rotating TOTP QR secret & image generator | ✅ Done |
+| VT-BE-14 | Check-in & check-out endpoints with idempotency | ✅ Done |
+| VT-BE-15 | Socket.io real-time attendance broadcaster | ✅ Done |
+
+### ✅ Sprint 5 – Geolocation & Anti-Fraud Engine
+> Haversine 50m geofence, GPS accuracy ≤ 20m anti-spoofing, NGO manual override
+
+| Ticket | Feature | Status |
+|--------|---------|--------|
+| VT-BE-16 | Haversine distance calculation & anti-spoofing service | ✅ Done |
+| VT-BE-17 | NGO manual override endpoint & audit trail | ✅ Done |
+
+### 🔜 Sprint 6 – Coming Soon
+> Volunteer hours verification, certificates, feedback, analytics
 
 ---
 

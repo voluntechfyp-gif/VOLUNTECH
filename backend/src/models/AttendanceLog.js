@@ -30,6 +30,34 @@ const attendanceLogSchema = new mongoose.Schema(
       enum: ['CheckedIn', 'CheckedOut'],
       default: 'CheckedIn',
     },
+    method: {
+      type: String,
+      enum: ['qr_totp', 'manual_override'],
+      default: 'qr_totp',
+    },
+    checkInLocation: {
+      latitude: { type: Number },
+      longitude: { type: Number },
+      accuracy: { type: Number },
+      distanceMeters: { type: Number },
+    },
+    checkOutLocation: {
+      latitude: { type: Number },
+      longitude: { type: Number },
+      accuracy: { type: Number },
+      distanceMeters: { type: Number },
+    },
+    manualOverrideReason: {
+      type: String,
+      default: null,
+      trim: true,
+      maxlength: [500, 'Reason cannot exceed 500 characters'],
+    },
+    overriddenBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -46,6 +74,7 @@ const attendanceLogSchema = new mongoose.Schema(
 attendanceLogSchema.index({ eventId: 1, studentId: 1 }, { unique: true });
 attendanceLogSchema.index({ eventId: 1 });
 attendanceLogSchema.index({ studentId: 1 });
+attendanceLogSchema.index({ method: 1 });
 
 const AttendanceLog = mongoose.model('AttendanceLog', attendanceLogSchema);
 

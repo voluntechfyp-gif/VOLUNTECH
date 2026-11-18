@@ -8,6 +8,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 const AppError = require('../utils/AppError');
 const { logAction } = require('../services/auditLogger');
+const { verifyGeofence } = require('../utils/haversine');
 
 // ─── VT-BE-13: TOTP QR Generator ────────────────────────────────
 
@@ -66,26 +67,26 @@ const generateQR = asyncHandler(async (req, res) => {
   }, 'QR code generated');
 });
 
-// ─── VT-BE-14: Check-In ─────────────────────────────────────────
+// ─── VT-BE-14 & VT-BE-16: Check-In with Geofence & Anti-Spoofing ─
 
 /**
  * @route   POST /api/v1/attendance/check-in/:eventId
- * @desc    Student checks in by submitting the current TOTP code shown
- *          on the NGO's QR screen. Idempotent – if already checked in,
- *          returns existing record.
+ * @desc    Student checks in by submitting the current TOTP code + GPS coordinates.
+ *          Enforces 50m geofence and accuracy <= 20m.
+ *          Idempotent – if already checked in, returns existing record.
  * @access  Private (Student with an accepted RSVP)
- * @body    { "token": "123456" }
+ * @body    { "token": "123456", "latitude": 33.642, "longitude": 72.991, "accuracy": 12 }
  */
 const checkIn = asyncHandler(async (req, res) => {
   const { eventId } = req.params;
-  const { token } = req.body;
+  const { token, latitude, longitude, lat, lng, accuracy } = req.body;
   const studentId = req.user.id;
 
   if (!token) {
     throw new AppError('TOTP token is required', 400, 'VALIDATION_ERROR');
   }
 
-  // Load event with secret
+  // Load event with secret and location coordinates
   const event = await Event.findById(eventId).select('+totpSecret');
   if (!event) throw new AppError('Event not found', 404, 'NOT_FOUND');
   if (event.status !== 'Published') {
@@ -107,6 +108,19 @@ const checkIn = asyncHandler(async (req, res) => {
     return sendSuccess(res, existing, 'Already checked in');
   }
 
+  // ── VT-BE-16: GPS Geofence & Anti-Spoofing Enforcement ──
+  const userLat = latitude !== undefined ? latitude : lat;
+  const userLng = longitude !== undefined ? longitude : lng;
+
+  const geoResult = verifyGeofence({
+    userLat,
+    userLng,
+    accuracy,
+    eventCoordinates: event.location.coordinates,
+    maxDistance: 50, // 50m geofence
+    maxAccuracy: 20, // anti-spoofing threshold
+  });
+
   // Verify TOTP (allow ±1 step drift = 30 seconds tolerance)
   const isValid = speakeasy.totp.verify({
     secret: event.totpSecret,
@@ -126,6 +140,13 @@ const checkIn = asyncHandler(async (req, res) => {
     studentId,
     checkInAt: new Date(),
     status: 'CheckedIn',
+    method: 'qr_totp',
+    checkInLocation: {
+      latitude: geoResult.latitude,
+      longitude: geoResult.longitude,
+      accuracy: geoResult.accuracy,
+      distanceMeters: geoResult.distance,
+    },
   });
 
   await logAction(
@@ -134,7 +155,13 @@ const checkIn = asyncHandler(async (req, res) => {
       action: 'ATTENDANCE_CHECK_IN',
       collection: 'AttendanceLog',
       documentId: attendance._id,
-      after: { eventId, studentId, checkInAt: attendance.checkInAt },
+      after: {
+        eventId,
+        studentId,
+        checkInAt: attendance.checkInAt,
+        distanceMeters: geoResult.distance,
+        accuracy: geoResult.accuracy,
+      },
     },
     req
   );
@@ -154,18 +181,19 @@ const checkIn = asyncHandler(async (req, res) => {
   return sendSuccess(res, attendance, 'Checked in successfully', 201);
 });
 
-// ─── VT-BE-14: Check-Out ────────────────────────────────────────
+// ─── VT-BE-14 & VT-BE-16: Check-Out with Geofence & Anti-Spoofing 
 
 /**
  * @route   POST /api/v1/attendance/check-out/:eventId
- * @desc    Student checks out. Calculates verifiedHours from check-in
- *          to check-out and updates totalPendingHours on StudentProfile.
+ * @desc    Student checks out with TOTP code + GPS coordinates.
+ *          Enforces 50m geofence and accuracy <= 20m.
+ *          Calculates verifiedHours and increments totalPendingHours on StudentProfile.
  * @access  Private (Student)
- * @body    { "token": "123456" }
+ * @body    { "token": "123456", "latitude": 33.642, "longitude": 72.991, "accuracy": 15 }
  */
 const checkOut = asyncHandler(async (req, res) => {
   const { eventId } = req.params;
-  const { token } = req.body;
+  const { token, latitude, longitude, lat, lng, accuracy } = req.body;
   const studentId = req.user.id;
 
   if (!token) {
@@ -190,6 +218,19 @@ const checkOut = asyncHandler(async (req, res) => {
     return sendSuccess(res, attendance, 'Already checked out');
   }
 
+  // ── VT-BE-16: GPS Geofence & Anti-Spoofing Enforcement ──
+  const userLat = latitude !== undefined ? latitude : lat;
+  const userLng = longitude !== undefined ? longitude : lng;
+
+  const geoResult = verifyGeofence({
+    userLat,
+    userLng,
+    accuracy,
+    eventCoordinates: event.location.coordinates,
+    maxDistance: 50,
+    maxAccuracy: 20,
+  });
+
   // Verify TOTP
   const isValid = speakeasy.totp.verify({
     secret: event.totpSecret,
@@ -211,6 +252,12 @@ const checkOut = asyncHandler(async (req, res) => {
   attendance.checkOutAt = checkOutTime;
   attendance.verifiedHours = verifiedHours;
   attendance.status = 'CheckedOut';
+  attendance.checkOutLocation = {
+    latitude: geoResult.latitude,
+    longitude: geoResult.longitude,
+    accuracy: geoResult.accuracy,
+    distanceMeters: geoResult.distance,
+  };
   await attendance.save();
 
   // Update student's totalPendingHours
@@ -225,7 +272,12 @@ const checkOut = asyncHandler(async (req, res) => {
       action: 'ATTENDANCE_CHECK_OUT',
       collection: 'AttendanceLog',
       documentId: attendance._id,
-      after: { checkOutAt: checkOutTime, verifiedHours },
+      after: {
+        checkOutAt: checkOutTime,
+        verifiedHours,
+        distanceMeters: geoResult.distance,
+        accuracy: geoResult.accuracy,
+      },
     },
     req
   );
@@ -246,6 +298,188 @@ const checkOut = asyncHandler(async (req, res) => {
   return sendSuccess(res, attendance, `Checked out – ${verifiedHours} hours recorded`);
 });
 
+// ─── VT-BE-17: NGO Manual Override Endpoint & Audit Trail ────────
+
+/**
+ * @route   POST /api/v1/attendance/manual-override
+ * @desc    NGO manually overrides attendance for a student (e.g. phone died, GPS glitch).
+ *          Sets method: 'manual_override' and records immutable entry in AuditLog.
+ * @access  Private (NGO owner of event, or UniversityAdmin/SystemAdmin)
+ * @body    {
+ *            "eventId": "...",
+ *            "studentId": "...",
+ *            "action": "check-in" | "check-out" | "complete",
+ *            "verifiedHours": 3.0,
+ *            "reason": "Student phone battery died during attendance"
+ *          }
+ */
+const manualOverride = asyncHandler(async (req, res) => {
+  const eventId = req.body.eventId || req.params.eventId;
+  const { studentId, action = 'complete', reason } = req.body;
+
+  if (!eventId || !studentId) {
+    throw new AppError(
+      'Both eventId and studentId are required for manual override.',
+      400,
+      'VALIDATION_ERROR'
+    );
+  }
+
+  if (!reason || !reason.trim()) {
+    throw new AppError(
+      'A valid reason is required for manual attendance override.',
+      400,
+      'OVERRIDE_REASON_REQUIRED'
+    );
+  }
+
+  // Verify event existence
+  const event = await Event.findById(eventId);
+  if (!event) throw new AppError('Event not found', 404, 'NOT_FOUND');
+
+  // Verify requester authorization (NGO must own the event; Admins can override any)
+  if (req.user.role === 'NGO' && event.ngoId.toString() !== req.user.id.toString()) {
+    throw new AppError('You are not authorized to override attendance for this event.', 403, 'FORBIDDEN');
+  }
+
+  // Verify student has an Accepted RSVP for the event
+  const rsvp = await RSVP.findOne({ eventId, studentId, status: 'Accepted' });
+  if (!rsvp) {
+    throw new AppError(
+      'Student does not have an accepted RSVP for this event.',
+      400,
+      'RSVP_NOT_ACCEPTED'
+    );
+  }
+
+  let attendance = await AttendanceLog.findOne({ eventId, studentId });
+  const beforeSnapshot = attendance ? attendance.toObject() : null;
+
+  const now = new Date();
+
+  if (action === 'check-in') {
+    // If already checked in or checked out
+    if (attendance && attendance.status === 'CheckedIn') {
+      return sendSuccess(res, attendance, 'Student is already checked in.');
+    }
+
+    if (!attendance) {
+      attendance = new AttendanceLog({
+        eventId,
+        studentId,
+        checkInAt: now,
+        status: 'CheckedIn',
+        method: 'manual_override',
+        manualOverrideReason: reason.trim(),
+        overriddenBy: req.user.id,
+      });
+    } else {
+      attendance.checkInAt = now;
+      attendance.status = 'CheckedIn';
+      attendance.method = 'manual_override';
+      attendance.manualOverrideReason = reason.trim();
+      attendance.overriddenBy = req.user.id;
+    }
+
+    await attendance.save();
+  } else {
+    // action === 'check-out' or 'complete'
+    const awardedHours =
+      req.body.verifiedHours !== undefined
+        ? parseFloat(req.body.verifiedHours)
+        : event.hoursAwarded || 1;
+
+    if (isNaN(awardedHours) || awardedHours < 0) {
+      throw new AppError('verifiedHours must be a non-negative number.', 400, 'INVALID_HOURS');
+    }
+
+    if (!attendance) {
+      // Create complete check-in and check-out record
+      const checkInTime = new Date(now.getTime() - awardedHours * 3600000);
+      attendance = new AttendanceLog({
+        eventId,
+        studentId,
+        checkInAt: checkInTime,
+        checkOutAt: now,
+        verifiedHours: awardedHours,
+        status: 'CheckedOut',
+        method: 'manual_override',
+        manualOverrideReason: reason.trim(),
+        overriddenBy: req.user.id,
+      });
+    } else {
+      // Complete existing check-in
+      const prevHours = attendance.verifiedHours || 0;
+      attendance.checkOutAt = now;
+      attendance.verifiedHours = awardedHours;
+      attendance.status = 'CheckedOut';
+      attendance.method = 'manual_override';
+      attendance.manualOverrideReason = reason.trim();
+      attendance.overriddenBy = req.user.id;
+
+      // Adjust previously awarded hours on student profile if any
+      const hoursDiff = awardedHours - prevHours;
+      if (hoursDiff !== 0) {
+        await StudentProfile.findOneAndUpdate(
+          { userId: studentId },
+          { $inc: { totalPendingHours: hoursDiff } }
+        );
+      }
+    }
+
+    await attendance.save();
+
+    // If new record created, credit student profile
+    if (!beforeSnapshot) {
+      await StudentProfile.findOneAndUpdate(
+        { userId: studentId },
+        { $inc: { totalPendingHours: awardedHours } }
+      );
+    }
+  }
+
+  // ── Write to immutable AuditLog (VT-BE-17 Requirement) ──
+  await logAction(
+    {
+      userId: req.user.id,
+      action: 'ATTENDANCE_MANUAL_OVERRIDE',
+      collection: 'AttendanceLog',
+      documentId: attendance._id,
+      before: beforeSnapshot,
+      after: {
+        eventId,
+        studentId,
+        action,
+        status: attendance.status,
+        method: 'manual_override',
+        verifiedHours: attendance.verifiedHours,
+        reason: reason.trim(),
+        overriddenBy: req.user.id,
+      },
+    },
+    req
+  );
+
+  // Emit real-time Socket.io update
+  const io = req.app.get('io');
+  if (io) {
+    const liveCount = await AttendanceLog.countDocuments({ eventId, status: 'CheckedIn' });
+    io.to(`event:${eventId}`).emit('attendance:update', {
+      eventId,
+      liveCount,
+      action: `manual-override-${action}`,
+      studentId,
+      verifiedHours: attendance.verifiedHours,
+    });
+  }
+
+  return sendSuccess(
+    res,
+    attendance,
+    `Manual override applied successfully (${action}). Method recorded as manual_override.`
+  );
+});
+
 // ─── Get live attendance count ───────────────────────────────────
 
 /**
@@ -262,13 +496,21 @@ const getLiveCount = asyncHandler(async (req, res) => {
   const totalCheckedIn = await AttendanceLog.countDocuments({ eventId });
   const currentlyPresent = await AttendanceLog.countDocuments({ eventId, status: 'CheckedIn' });
   const checkedOut = await AttendanceLog.countDocuments({ eventId, status: 'CheckedOut' });
+  const manualOverrides = await AttendanceLog.countDocuments({ eventId, method: 'manual_override' });
 
   return sendSuccess(res, {
     eventId,
     totalCheckedIn,
     currentlyPresent,
     checkedOut,
+    manualOverrides,
   }, 'Live attendance count');
 });
 
-module.exports = { generateQR, checkIn, checkOut, getLiveCount };
+module.exports = {
+  generateQR,
+  checkIn,
+  checkOut,
+  manualOverride,
+  getLiveCount,
+};
