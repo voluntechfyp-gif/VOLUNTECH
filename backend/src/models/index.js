@@ -5,6 +5,7 @@ const UniversityAdminProfile = require('./UniversityAdminProfile');
 const SkillTag = require('./SkillTag');
 const Event = require('./Event');
 const RSVP = require('./RSVP');
+const AttendanceLog = require('./AttendanceLog');
 
 module.exports = {
   User,
@@ -14,4 +15,5 @@ module.exports = {
   SkillTag,
   Event,
   RSVP,
+  AttendanceLog,
 };

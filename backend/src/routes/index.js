@@ -7,6 +7,7 @@ const skillTagRoutes = require('./skillTagRoutes');
 const studentRoutes = require('./studentRoutes');
 const eventRoutes = require('./eventRoutes');
 const rsvpRoutes = require('./rsvpRoutes');
+const attendanceRoutes = require('./attendanceRoutes');
 
 const router = express.Router();
 
@@ -43,6 +44,9 @@ router.use('/events', eventRoutes);
 
 // RSVP / applicant management
 router.use('/rsvp', rsvpRoutes);
+
+// Attendance (QR check-in/out, live count)
+router.use('/attendance', attendanceRoutes);
 
 // Development testing routes for schema validation in Postman
 if (process.env.NODE_ENV !== 'production') {

@@ -84,6 +84,11 @@ const eventSchema = new mongoose.Schema(
       default: 0,
       min: [0, 'Hours cannot be negative'],
     },
+    totpSecret: {
+      type: String,
+      select: false, // Never expose the TOTP secret in regular queries
+      default: null,
+    },
   },
   {
     timestamps: true,
