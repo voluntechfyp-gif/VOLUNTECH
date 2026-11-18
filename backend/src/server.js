@@ -1,8 +1,10 @@
 // Load environment variables before any other imports
 require('dotenv').config();
 
+const http = require('http');
 const app = require('./app');
 const connectDB = require('./config/db');
+const { initSocketIO } = require('./config/socketio');
 const logger = require('./utils/logger');
 
 const PORT = process.env.PORT || 5000;
@@ -12,9 +14,16 @@ const startServer = async () => {
   try {
     await connectDB();
 
-    const server = app.listen(PORT, () => {
+    // Create HTTP server from Express app (needed for Socket.io)
+    const server = http.createServer(app);
+
+    // Initialize Socket.io on the HTTP server
+    initSocketIO(server, app);
+
+    server.listen(PORT, () => {
       logger.info(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
       logger.info(`Health check available at http://localhost:${PORT}/api/v1/health`);
+      logger.info(`Socket.io listening on port ${PORT}`);
     });
 
     // Handle unhandled promise rejections
@@ -47,4 +56,3 @@ const startServer = async () => {
 };
 
 startServer();
-
