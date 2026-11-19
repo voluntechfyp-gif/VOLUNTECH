@@ -293,6 +293,12 @@ Base URL: `http://localhost:5000/api/v1`
 | `POST` | `/attendance/manual-override` | NGO / Admin | Manual attendance override with audit trail (`method: 'manual_override'`) |
 | `GET` | `/attendance/live/:eventId` | Public | Live attendance count & stats |
 
+### 🤖 AI Recommendations Feed
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/recommendations` | Student | Get AI-ranked event feed based on TF-IDF & Cosine Similarity with City Boost (response ≤ 2.0s) |
+
 ---
 
 ## 📊 Sprint Progress
@@ -344,8 +350,16 @@ Base URL: `http://localhost:5000/api/v1`
 | VT-BE-16 | Haversine distance calculation & anti-spoofing service | ✅ Done |
 | VT-BE-17 | NGO manual override endpoint & audit trail | ✅ Done |
 
-### 🔜 Sprint 6 – Coming Soon
-> Volunteer hours verification, certificates, feedback, analytics
+### ✅ Sprint 6 – In-App AI Recommendation Module
+> TF-IDF vectorization + cosine similarity, city boost, trending fallback (≤ 2.0s)
+
+| Ticket | Feature | Status |
+|--------|---------|--------|
+| VT-BE-18 | TF-IDF vectorization & cosine similarity service | ✅ Done |
+| VT-BE-19 | Student AI recommendation endpoint (`GET /recommendations`) | ✅ Done |
+
+### 🔜 Sprint 7 – Coming Soon
+> Verified hours management, digital certificates & feedback
 
 ---
 
