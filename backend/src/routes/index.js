@@ -8,6 +8,7 @@ const studentRoutes = require('./studentRoutes');
 const eventRoutes = require('./eventRoutes');
 const rsvpRoutes = require('./rsvpRoutes');
 const attendanceRoutes = require('./attendanceRoutes');
+const recommendationRoutes = require('./recommendationRoutes');
 
 const router = express.Router();
 
@@ -47,6 +48,9 @@ router.use('/rsvp', rsvpRoutes);
 
 // Attendance (QR check-in/out, live count)
 router.use('/attendance', attendanceRoutes);
+
+// AI Recommendation Feed (Student only)
+router.use('/recommendations', recommendationRoutes);
 
 // Development testing routes for schema validation in Postman
 if (process.env.NODE_ENV !== 'production') {
