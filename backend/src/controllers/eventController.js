@@ -4,6 +4,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 const AppError = require('../utils/AppError');
 const { logAction } = require('../services/auditLogger');
+const { broadcastEventCancellation } = require('../services/reminderService');
 
 /**
  * Middleware: Require the NGO's profile to be Approved before creating/editing events.
@@ -199,6 +200,9 @@ const deleteEvent = asyncHandler(async (req, res) => {
 
   event.status = 'Cancelled';
   await event.save();
+
+  // ── Broadcast cancellation hook (WebSockets + Email Alerts) ──
+  await broadcastEventCancellation(event._id, event, req.app);
 
   await logAction(
     {

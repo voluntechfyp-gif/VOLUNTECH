@@ -1,6 +1,13 @@
 const authService = require('../services/authService');
 const { sendSuccess } = require('../utils/response');
 const asyncHandler = require('../utils/asyncHandler');
+const AppError = require('../utils/AppError');
+const User = require('../models/User');
+const Otp = require('../models/Otp');
+const bcrypt = require('bcrypt');
+const crypto = require('crypto');
+const { sendEmail } = require('../utils/emailHelper');
+const { logAction } = require('../services/auditLogger');
 
 // Refresh token cookie configuration
 const REFRESH_COOKIE_OPTIONS = {
@@ -143,12 +150,161 @@ const testAdminOnly = asyncHandler(async (req, res) => {
   );
 });
 
+/**
+ * Request password recovery OTP (15-min expiry)
+ * POST /api/v1/auth/forgot-password
+ */
+const forgotPassword = asyncHandler(async (req, res) => {
+  const { email } = req.body;
+  if (!email) throw new AppError('Email address is required.', 400, 'VALIDATION_ERROR');
+
+  const user = await User.findOne({ email: email.toLowerCase().trim() });
+  // Prevent user enumeration: always return generic success message
+  if (!user) {
+    return sendSuccess(res, null, 'If an account exists with this email, an OTP has been sent.');
+  }
+
+  // Generate 6-digit OTP
+  const plainOtp = Math.floor(100000 + Math.random() * 900000).toString();
+  const saltRounds = parseInt(process.env.BCRYPT_SALT_ROUNDS, 10) || 12;
+  const otpHash = await bcrypt.hash(plainOtp, saltRounds);
+  const expiryMin = parseInt(process.env.OTP_EXPIRY_MIN, 10) || 15;
+  const expiresAt = new Date(Date.now() + expiryMin * 60 * 1000);
+
+  // Invalidate previous OTPs
+  await Otp.updateMany({ userId: user._id, used: false }, { used: true });
+
+  await Otp.create({
+    userId: user._id,
+    otpHash,
+    expiresAt,
+  });
+
+  const emailHtml = `
+    <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
+      <h2 style="color: #2b6cb0;">Password Reset Request</h2>
+      <p>Hello <strong>${user.name}</strong>,</p>
+      <p>We received a request to reset your VolunTech account password. Use the following 6-digit One-Time Password (OTP):</p>
+      <div style="text-align: center; margin: 25px 0;">
+        <span style="font-size: 32px; font-weight: bold; letter-spacing: 6px; color: #1a365d; background: #edf2f7; padding: 10px 20px; border-radius: 6px;">${plainOtp}</span>
+      </div>
+      <p>This OTP will expire in <strong>${expiryMin} minutes</strong>.</p>
+      <p style="color: #718096; font-size: 12px;">If you did not request a password reset, you can safely ignore this email.</p>
+    </div>
+  `;
+
+  await sendEmail({
+    to: user.email,
+    subject: 'VolunTech Password Reset OTP',
+    html: emailHtml,
+  }).catch(() => {});
+
+  return sendSuccess(res, null, 'If an account exists with this email, an OTP has been sent.');
+});
+
+/**
+ * Reset password using OTP
+ * POST /api/v1/auth/reset-password
+ */
+const resetPassword = asyncHandler(async (req, res) => {
+  const { email, otp, newPassword } = req.body;
+  if (!email || !otp || !newPassword) {
+    throw new AppError('Email, OTP, and newPassword are required.', 400, 'VALIDATION_ERROR');
+  }
+
+  if (newPassword.length < 8) {
+    throw new AppError('Password must be at least 8 characters long.', 400, 'WEAK_PASSWORD');
+  }
+
+  const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+passwordHash');
+  if (!user) {
+    throw new AppError('Invalid or expired OTP.', 400, 'INVALID_OTP');
+  }
+
+  const activeOtp = await Otp.findOne({
+    userId: user._id,
+    used: false,
+    expiresAt: { $gt: new Date() },
+  }).sort({ createdAt: -1 });
+
+  if (!activeOtp) {
+    throw new AppError('Invalid or expired OTP.', 400, 'INVALID_OTP');
+  }
+
+  const isOtpValid = await activeOtp.verify(otp);
+  if (!isOtpValid) {
+    throw new AppError('Invalid or expired OTP.', 400, 'INVALID_OTP');
+  }
+
+  // Mark OTP used
+  activeOtp.used = true;
+  await activeOtp.save();
+
+  // Hash new password
+  const saltRounds = parseInt(process.env.BCRYPT_SALT_ROUNDS, 10) || 12;
+  user.passwordHash = await bcrypt.hash(newPassword, saltRounds);
+  user.refreshTokenHash = null; // Invalidate all sessions
+  await user.save();
+
+  await logAction(
+    {
+      userId: user._id,
+      action: 'PASSWORD_RESET_SUCCESS',
+      collection: 'User',
+      documentId: user._id,
+    },
+    req
+  );
+
+  return sendSuccess(res, null, 'Password reset successfully. Please log in with your new password.');
+});
+
+/**
+ * Toggle user suspension
+ * PATCH /api/v1/admin/users/:id/suspend
+ */
+const suspendUser = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { isSuspended, reason } = req.body;
+
+  const user = await User.findById(id);
+  if (!user) throw new AppError('User not found.', 404, 'NOT_FOUND');
+
+  const before = { isSuspended: user.isSuspended };
+  user.isSuspended = isSuspended !== undefined ? isSuspended : !user.isSuspended;
+  if (user.isSuspended) {
+    user.refreshTokenHash = null; // kick user out
+  }
+  await user.save();
+
+  await logAction(
+    {
+      userId: req.user.id,
+      action: user.isSuspended ? 'USER_SUSPENDED' : 'USER_UNSUSPENDED',
+      collection: 'User',
+      documentId: user._id,
+      before,
+      after: { isSuspended: user.isSuspended, reason: reason || 'Admin action' },
+    },
+    req
+  );
+
+  return sendSuccess(
+    res,
+    { id: user._id, name: user.name, email: user.email, isSuspended: user.isSuspended },
+    `User has been ${user.isSuspended ? 'suspended' : 'reactivated'}.`
+  );
+});
+
 module.exports = {
   register,
   login,
   refresh,
   logout,
   getMe,
+  forgotPassword,
+  resetPassword,
+  suspendUser,
   testStudentOnly,
   testAdminOnly,
 };

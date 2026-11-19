@@ -1,0 +1,664 @@
+{
+  "info": {
+    "name": "VOLUNTECH Backend API (Comprehensive 30+ Endpoints)",
+    "_postman_id": "voluntech-backend-full-collection",
+    "description": "Full production test collection for VOLUNTECH - AI-Powered Volunteer Management Platform. Covers all endpoints across Sprints 1 to 8: Auth, RBAC, Profiles, Events, Atomic RSVPs, QR & Geofence Attendance, AI Recommendations, University Batch Approvals, Signed Transcripts, CSV Roster & Stats.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. System Health",
+      "item": [
+        {
+          "name": "Health Check & Server Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Verifies server uptime, database status, and active deployment environment."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Authentication & Session",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zainab Ahmed\",\n  \"email\": \"zainab.student@nust.edu.pk\",\n  \"password\": \"ZainabPass123!\",\n  \"role\": \"Student\",\n  \"universityName\": \"National University of Sciences and Technology (NUST)\",\n  \"registrationNumber\": \"NUST-CS-2023-089\",\n  \"department\": \"Computer Science\",\n  \"city\": \"Islamabad\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Register NGO",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Amjad Saqib\",\n  \"email\": \"contact@akhuwat.org.pk\",\n  \"password\": \"AkhuwatPass123!\",\n  \"role\": \"NGO\",\n  \"organizationName\": \"Akhuwat Foundation\",\n  \"registrationNumber\": \"REG-AKH-LHR-2026\",\n  \"city\": \"Lahore\",\n  \"contactEmail\": \"contact@akhuwat.org.pk\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Login - Student (Captures studentToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.accessToken) {",
+                  "    pm.environment.set('studentToken', json.data.accessToken);",
+                  "    pm.environment.set('accessToken', json.data.accessToken);",
+                  "    console.log('studentToken auto-captured!');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@nust.edu.pk\",\n  \"password\": \"StudentPassword123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login - NGO (Captures ngoToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.accessToken) {",
+                  "    pm.environment.set('ngoToken', json.data.accessToken);",
+                  "    console.log('ngoToken auto-captured!');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"contact@edhi.org.pk\",\n  \"password\": \"EdhiPassword123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login - University Admin (Captures adminToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.accessToken) {",
+                  "    pm.environment.set('adminToken', json.data.accessToken);",
+                  "    console.log('adminToken auto-captured!');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"uniadmin@nust.edu.pk\",\n  \"password\": \"UniAdminPassword123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Get Current User Profile (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        },
+        {
+          "name": "Rotate Refresh Token Cookie",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] }
+          }
+        },
+        {
+          "name": "Logout Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Password Recovery & User Suspension",
+      "item": [
+        {
+          "name": "Forgot Password - Request 15-min OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@nust.edu.pk\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/forgot-password", "host": ["{{baseUrl}}"], "path": ["auth", "forgot-password"] }
+          }
+        },
+        {
+          "name": "Reset Password with OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@nust.edu.pk\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"NewStudentPass123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/reset-password", "host": ["{{baseUrl}}"], "path": ["auth", "reset-password"] }
+          }
+        },
+        {
+          "name": "Admin Suspend/Unsuspend User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isSuspended\": true,\n  \"reason\": \"Policy violation regarding fraudulent attendance submission\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/admin/users/:userId/suspend", "host": ["{{baseUrl}}"], "path": ["admin", "users", ":userId", "suspend"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Master SkillTags Taxonomy",
+      "item": [
+        {
+          "name": "Get All Active Skill Tags",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/skill-tags", "host": ["{{baseUrl}}"], "path": ["skill-tags"] }
+          }
+        },
+        {
+          "name": "Filter Skill Tags by Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/skill-tags?category=Technical",
+              "host": ["{{baseUrl}}"],
+              "path": ["skill-tags"],
+              "query": [{ "key": "category", "value": "Technical" }]
+            }
+          }
+        },
+        {
+          "name": "Admin Create Skill Tag",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"data science\",\n  \"category\": \"Technical\",\n  \"description\": \"Analyzing datasets and preparing volunteer impact dashboards\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/admin/skill-tags", "host": ["{{baseUrl}}"], "path": ["admin", "skill-tags"] }
+          }
+        },
+        {
+          "name": "Admin Update Skill Tag",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated skill taxonomy description\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/admin/skill-tags/:tagId", "host": ["{{baseUrl}}"], "path": ["admin", "skill-tags", ":tagId"] }
+          }
+        },
+        {
+          "name": "Admin Deactivate Skill Tag",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/skill-tags/:tagId", "host": ["{{baseUrl}}"], "path": ["admin", "skill-tags", ":tagId"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Student Profile Management",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": { "raw": "{{baseUrl}}/students/profile", "host": ["{{baseUrl}}"], "path": ["students", "profile"] }
+          }
+        },
+        {
+          "name": "Update Profile (Skills & Interests with Master Validation)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department\": \"Software Engineering\",\n  \"city\": \"Islamabad\",\n  \"skillTags\": [\"web development\", \"python\", \"first aid\"],\n  \"interests\": [\"clean green\", \"stem mentorship\", \"humanitarian aid\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/students/profile", "host": ["{{baseUrl}}"], "path": ["students", "profile"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Events Engine & Discovery",
+      "item": [
+        {
+          "name": "List Events (Cursor Pagination & Geo Filters)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/events?city=Islamabad&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["events"],
+              "query": [
+                { "key": "city", "value": "Islamabad" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GeoJSON Proximity Radius Search (50km)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/events?lng=72.9915&lat=33.6425&radius=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["events"],
+              "query": [
+                { "key": "lng", "value": "72.9915" },
+                { "key": "lat", "value": "33.6425" },
+                { "key": "radius", "value": "50" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Event Details by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/events/{{eventId}}", "host": ["{{baseUrl}}"], "path": ["events", "{{eventId}}"] }
+          }
+        },
+        {
+          "name": "Create Event (NGO Only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data._id) {",
+                  "    pm.environment.set('eventId', json.data._id);",
+                  "    console.log('Saved eventId: ' + json.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ngoToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Winter Warmth Ration & Blanket Distribution\",\n  \"description\": \"Distribute warm blankets, thermal jackets, and dry food rations to homeless shelters.\",\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [73.0479, 33.6844],\n    \"address\": \"Sector F-6 Markaz Community Hall\",\n    \"city\": \"Islamabad\"\n  },\n  \"startDate\": \"2026-12-05T09:00:00.000Z\",\n  \"endDate\": \"2026-12-05T14:00:00.000Z\",\n  \"maxVolunteers\": 25,\n  \"hoursAwarded\": 5.0\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/events", "host": ["{{baseUrl}}"], "path": ["events"] }
+          }
+        },
+        {
+          "name": "Update Event (NGO Owner)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ngoToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maxVolunteers\": 30,\n  \"description\": \"Updated description with additional logistics details.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/events/{{eventId}}", "host": ["{{baseUrl}}"], "path": ["events", "{{eventId}}"] }
+          }
+        },
+        {
+          "name": "Cancel Event (Triggers WebSockets & Email Broadcasts)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ngoToken}}" }],
+            "url": { "raw": "{{baseUrl}}/events/{{eventId}}", "host": ["{{baseUrl}}"], "path": ["events", "{{eventId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Atomic RSVPs & Applicants",
+      "item": [
+        {
+          "name": "Student Apply to Event (Atomic $inc Capacity Check)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data._id) {",
+                  "    pm.environment.set('rsvpId', json.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": { "raw": "{{baseUrl}}/rsvp/{{eventId}}/apply", "host": ["{{baseUrl}}"], "path": ["rsvp", "{{eventId}}", "apply"] }
+          }
+        },
+        {
+          "name": "Student Withdraw RSVP",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": { "raw": "{{baseUrl}}/rsvp/{{eventId}}/withdraw", "host": ["{{baseUrl}}"], "path": ["rsvp", "{{eventId}}", "withdraw"] }
+          }
+        },
+        {
+          "name": "Get My Applications (Student)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": { "raw": "{{baseUrl}}/rsvp/my-applications", "host": ["{{baseUrl}}"], "path": ["rsvp", "my-applications"] }
+          }
+        },
+        {
+          "name": "Get Event Applicants (NGO Owner)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ngoToken}}" }],
+            "url": { "raw": "{{baseUrl}}/rsvp/{{eventId}}/applicants", "host": ["{{baseUrl}}"], "path": ["rsvp", "{{eventId}}", "applicants"] }
+          }
+        },
+        {
+          "name": "NGO Respond to RSVP (Accept or Reject)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ngoToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Accepted\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/rsvp/{{eventId}}/respond/{{rsvpId}}", "host": ["{{baseUrl}}"], "path": ["rsvp", "{{eventId}}", "respond", "{{rsvpId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. QR Attendance & Geofencing (Anti-Fraud)",
+      "item": [
+        {
+          "name": "NGO Generate 30s Rotating TOTP QR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.token) {",
+                  "    pm.environment.set('totpToken', json.data.token);",
+                  "    console.log('Saved TOTP code: ' + json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ngoToken}}" }],
+            "url": { "raw": "{{baseUrl}}/attendance/qr-generate/{{eventId}}", "host": ["{{baseUrl}}"], "path": ["attendance", "qr-generate", "{{eventId}}"] }
+          }
+        },
+        {
+          "name": "Student Check-In (50m Geofence + GPS Accuracy <= 20m)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{totpToken}}\",\n  \"latitude\": 33.6425,\n  \"longitude\": 72.9915,\n  \"accuracy\": 12\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/attendance/check-in/{{eventId}}", "host": ["{{baseUrl}}"], "path": ["attendance", "check-in", "{{eventId}}"] }
+          }
+        },
+        {
+          "name": "Student Check-Out (Calculates Hours & Updates Pending)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{totpToken}}\",\n  \"latitude\": 33.6425,\n  \"longitude\": 72.9915,\n  \"accuracy\": 14\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/attendance/check-out/{{eventId}}", "host": ["{{baseUrl}}"], "path": ["attendance", "check-out", "{{eventId}}"] }
+          }
+        },
+        {
+          "name": "NGO Manual Attendance Override (With Audit Trail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ngoToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{eventId}}\",\n  \"studentId\": \"<STUDENT_USER_ID>\",\n  \"action\": \"complete\",\n  \"verifiedHours\": 4.0,\n  \"reason\": \"Student phone ran out of battery on site; verified manually by event lead\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/attendance/manual-override", "host": ["{{baseUrl}}"], "path": ["attendance", "manual-override"] }
+          }
+        },
+        {
+          "name": "Get Live Event Attendance Count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/attendance/live/{{eventId}}", "host": ["{{baseUrl}}"], "path": ["attendance", "live", "{{eventId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. In-App AI Recommendations",
+      "item": [
+        {
+          "name": "Get AI Recommended Feed (TF-IDF + Cosine + City Boost)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/recommendations?limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["recommendations"],
+              "query": [{ "key": "limit", "value": "10" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. University Admin Approvals & Disputes",
+      "item": [
+        {
+          "name": "Get Pending Volunteer Approvals for University",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/university/approvals?status=Pending&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["university", "approvals"],
+              "query": [
+                { "key": "status", "value": "Pending" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Batch Approve Hours (updateMany & Auto Badges)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"attendanceIds\": [\"{{attendanceId}}\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/university/batch-approve", "host": ["{{baseUrl}}"], "path": ["university", "batch-approve"] }
+          }
+        },
+        {
+          "name": "Dispute Attendance Record (With AuditLog)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Attendance not matching student departmental roll sheet\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/university/dispute/{{attendanceId}}", "host": ["{{baseUrl}}"], "path": ["university", "dispute", "{{attendanceId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Signed PDF Transcripts & Public Verification",
+      "item": [
+        {
+          "name": "Download Signed PDF Transcript (Student)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": { "raw": "{{baseUrl}}/portfolio/transcript/download", "host": ["{{baseUrl}}"], "path": ["portfolio", "transcript", "download"] }
+          }
+        },
+        {
+          "name": "Public Verification of Transcript (HMAC-SHA256)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/portfolio/verify/{{trackingId}}", "host": ["{{baseUrl}}"], "path": ["portfolio", "verify", "{{trackingId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Reports, CSV Export & Dashboard Stats",
+      "item": [
+        {
+          "name": "Export Event Attendee Roster (CSV json2csv)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ngoToken}}" }],
+            "url": { "raw": "{{baseUrl}}/events/{{eventId}}/roster.csv", "host": ["{{baseUrl}}"], "path": ["events", "{{eventId}}", "roster.csv"] }
+          }
+        },
+        {
+          "name": "Get NGO Dashboard Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ngoToken}}" }],
+            "url": { "raw": "{{baseUrl}}/ngo/dashboard/stats", "host": ["{{baseUrl}}"], "path": ["ngo", "dashboard", "stats"] }
+          }
+        },
+        {
+          "name": "Get University & System Admin Statistics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/stats", "host": ["{{baseUrl}}"], "path": ["admin", "stats"] }
+          }
+        }
+      ]
+    }
+  ]
+}

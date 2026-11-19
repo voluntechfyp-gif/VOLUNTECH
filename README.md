@@ -391,8 +391,34 @@ Base URL: `http://localhost:5000/api/v1`
 | VT-BE-22 | PDFkit signed transcript & public verification (`/portfolio/verify/:trackingId`) | ✅ Done |
 | VT-BE-23 | Event roster CSV export & dashboard stats | ✅ Done |
 
-### 🔜 Sprint 8 – Coming Soon
-> In-app notifications, feedback system & final polish
+### ✅ Sprint 8 – Cron Reminders, Security Hardening & Postman QA
+> 24h event reminder cron, WebSockets cancellation broadcast, rate limiting, NoSQL sanitization, master seed data & 30+ endpoint Postman collection
+
+| Ticket | Feature | Status |
+|--------|---------|--------|
+| VT-BE-24 | Node-Cron 24h event reminder service & cancellation broadcast hook | ✅ Done |
+| VT-BE-25 | Rate limiting (express-rate-limit), NoSQL sanitization (express-mongo-sanitize) & security audit | ✅ Done |
+| VT-BE-26 | Master seed script (skill tags, NGOs, events, students) & Postman collection (30+ endpoints) | ✅ Done |
+
+---
+
+## 📮 Postman Collection & Testing Guide
+
+A complete, production-ready Postman collection with pre-configured requests and environments is included in the [`postman/`](./postman) folder:
+
+1. **Import Files into Postman**:
+   - Open Postman -> Click **Import** (top-left).
+   - Select both files:
+     - `postman/VOLUNTECH_API_Collection.json`
+     - `postman/VOLUNTECH_Environment.json`
+2. **Select the Environment**:
+   - In the top-right environment selector in Postman, choose **VOLUNTECH Development Environment**.
+3. **Database Seeding (One-Click Setup)**:
+   - Run in terminal: `npm run seed` (inside `backend/`).
+   - Pre-seeds SystemAdmin, UniAdmin, Approved NGOs (Edhi, Al-Khidmat), events with coordinates, and demo students.
+4. **Auto-Token Capture**:
+   - Simply run any Login request (e.g., `02. Authentication & Session -> Login - Student`).
+   - The test script automatically saves the JWT token into your environment as `{{studentToken}}` and `{{accessToken}}`—no manual copying required!
 
 ---
 
@@ -400,7 +426,8 @@ Base URL: `http://localhost:5000/api/v1`
 
 | Name | Role | GitHub |
 |------|------|--------|
-| **Abu Bakar Rasheed** | Backend Developer | [@AbubakarTechy](https://github.com/AbubakarTechy) |
+| **Abu Bakar Rasheed** | Backend Lead Developer | [@AbubakarTechy](https://github.com/AbubakarTechy) |
+| **Muhammad Mutiullah** | Backend Contributor | [@muhammadmutiullah](https://github.com/muhammadmutiullah) |
 | **Team Member** | Frontend Developer | Coming soon |
 
 ---

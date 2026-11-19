@@ -3,9 +3,11 @@ const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
+const mongoSanitize = require('express-mongo-sanitize');
 
 const logger = require('./utils/logger');
 const apiRoutes = require('./routes');
+const { apiLimiter } = require('./middleware/rateLimiter');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -30,6 +32,31 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Cookie parser for JWT in HTTP-only cookies
 app.use(cookieParser());
+
+// Data sanitization against NoSQL query injection
+app.use(mongoSanitize());
+
+// Lightweight XSS sanitization middleware
+app.use((req, res, next) => {
+  const sanitizeValue = (val) => {
+    if (typeof val === 'string') {
+      return val.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '').trim();
+    }
+    if (typeof val === 'object' && val !== null) {
+      for (const k in val) {
+        val[k] = sanitizeValue(val[k]);
+      }
+    }
+    return val;
+  };
+  if (req.body) req.body = sanitizeValue(req.body);
+  if (req.query) req.query = sanitizeValue(req.query);
+  if (req.params) req.params = sanitizeValue(req.params);
+  next();
+});
+
+// Apply general API rate limiter
+app.use('/api', apiLimiter);
 
 // HTTP request logger via Morgan streaming to Winston
 app.use(
