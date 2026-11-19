@@ -3,6 +3,7 @@ const { protect } = require('../middleware/authMiddleware');
 const rbacMiddleware = require('../middleware/rbacMiddleware');
 const { getPending, approve, reject } = require('../controllers/adminNgoController');
 const { createSkillTag, updateSkillTag, deleteSkillTag } = require('../controllers/skillTagController');
+const { getAdminStats } = require('../controllers/statsController');
 
 const router = express.Router();
 
@@ -19,5 +20,8 @@ router.patch('/ngo/:id/reject', reject);
 router.post('/skill-tags', createSkillTag);
 router.patch('/skill-tags/:id', updateSkillTag);
 router.delete('/skill-tags/:id', deleteSkillTag);
+
+// ── Platform & University Analytics ──────────────────
+router.get('/stats', getAdminStats);
 
 module.exports = router;

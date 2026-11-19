@@ -76,6 +76,23 @@ const studentProfileSchema = new mongoose.Schema(
       default: 0,
       min: [0, 'Total pending hours cannot be negative'],
     },
+    badges: [
+      {
+        name: {
+          type: String,
+          enum: ['Bronze', 'Silver', 'Gold'],
+          required: true,
+        },
+        hoursThreshold: {
+          type: Number,
+          required: true,
+        },
+        awardedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
   },
   {
     timestamps: true,

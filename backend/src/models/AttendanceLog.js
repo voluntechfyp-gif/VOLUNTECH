@@ -35,6 +35,26 @@ const attendanceLogSchema = new mongoose.Schema(
       enum: ['qr_totp', 'manual_override'],
       default: 'qr_totp',
     },
+    approvalStatus: {
+      type: String,
+      enum: ['Pending', 'Approved', 'Disputed'],
+      default: 'Pending',
+    },
+    disputeReason: {
+      type: String,
+      default: null,
+      trim: true,
+      maxlength: [500, 'Dispute reason cannot exceed 500 characters'],
+    },
+    approvedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    approvedAt: {
+      type: Date,
+      default: null,
+    },
     checkInLocation: {
       latitude: { type: Number },
       longitude: { type: Number },
@@ -75,6 +95,8 @@ attendanceLogSchema.index({ eventId: 1, studentId: 1 }, { unique: true });
 attendanceLogSchema.index({ eventId: 1 });
 attendanceLogSchema.index({ studentId: 1 });
 attendanceLogSchema.index({ method: 1 });
+attendanceLogSchema.index({ approvalStatus: 1 });
+attendanceLogSchema.index({ eventId: 1, approvalStatus: 1 });
 
 const AttendanceLog = mongoose.model('AttendanceLog', attendanceLogSchema);
 

@@ -9,6 +9,7 @@ const {
   updateEvent,
   deleteEvent,
 } = require('../controllers/eventController');
+const { exportEventRosterCsv } = require('../controllers/statsController');
 
 const router = express.Router();
 
@@ -18,6 +19,18 @@ const router = express.Router();
  * @access  Public
  */
 router.get('/', getEvents);
+
+/**
+ * @route   GET /api/v1/events/:id/roster.csv
+ * @desc    Export event attendee roster as CSV (NGO owner, UniversityAdmin, SystemAdmin)
+ * @access  Private (NGO, UniversityAdmin, SystemAdmin)
+ */
+router.get(
+  '/:id/roster.csv',
+  protect,
+  rbacMiddleware('NGO', 'UniversityAdmin', 'SystemAdmin'),
+  exportEventRosterCsv
+);
 
 /**
  * @route   GET /api/v1/events/:id

@@ -9,6 +9,9 @@ const eventRoutes = require('./eventRoutes');
 const rsvpRoutes = require('./rsvpRoutes');
 const attendanceRoutes = require('./attendanceRoutes');
 const recommendationRoutes = require('./recommendationRoutes');
+const universityRoutes = require('./universityRoutes');
+const portfolioRoutes = require('./portfolioRoutes');
+const ngoRoutes = require('./ngoRoutes');
 
 const router = express.Router();
 
@@ -51,6 +54,15 @@ router.use('/attendance', attendanceRoutes);
 
 // AI Recommendation Feed (Student only)
 router.use('/recommendations', recommendationRoutes);
+
+// University Admin Approvals & Disputes
+router.use('/university', universityRoutes);
+
+// Student Portfolio, Signed Transcripts & Public Verification
+router.use('/portfolio', portfolioRoutes);
+
+// NGO Management & Dashboard Stats
+router.use('/ngo', ngoRoutes);
 
 // Development testing routes for schema validation in Postman
 if (process.env.NODE_ENV !== 'production') {
