@@ -1,6 +1,7 @@
 const express = require('express');
 const { protect } = require('../middleware/authMiddleware');
 const rbacMiddleware = require('../middleware/rbacMiddleware');
+const { attendanceLimiter } = require('../middleware/rateLimiter');
 const {
   generateQR,
   checkIn,
@@ -18,6 +19,7 @@ const router = express.Router();
  */
 router.get(
   '/qr-generate/:eventId',
+  attendanceLimiter,
   protect,
   rbacMiddleware('NGO'),
   generateQR
@@ -30,6 +32,7 @@ router.get(
  */
 router.post(
   '/check-in/:eventId',
+  attendanceLimiter,
   protect,
   rbacMiddleware('Student'),
   checkIn
@@ -42,6 +45,7 @@ router.post(
  */
 router.post(
   '/check-out/:eventId',
+  attendanceLimiter,
   protect,
   rbacMiddleware('Student'),
   checkOut

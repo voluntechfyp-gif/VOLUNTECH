@@ -4,6 +4,7 @@ const rbacMiddleware = require('../middleware/rbacMiddleware');
 const { getPending, approve, reject } = require('../controllers/adminNgoController');
 const { createSkillTag, updateSkillTag, deleteSkillTag } = require('../controllers/skillTagController');
 const { getAdminStats } = require('../controllers/statsController');
+const { suspendUser } = require('../controllers/authController');
 
 const router = express.Router();
 
@@ -23,5 +24,8 @@ router.delete('/skill-tags/:id', deleteSkillTag);
 
 // ── Platform & University Analytics ──────────────────
 router.get('/stats', getAdminStats);
+
+// ── User Management & Governance ────────────────────
+router.patch('/users/:id/suspend', suspendUser);
 
 module.exports = router;

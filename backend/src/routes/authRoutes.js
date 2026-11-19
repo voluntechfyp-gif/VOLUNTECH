@@ -3,6 +3,7 @@ const authController = require('../controllers/authController');
 const { validateRegister, validateLogin } = require('../middleware/validate');
 const { protect } = require('../middleware/authMiddleware');
 const rbacMiddleware = require('../middleware/rbacMiddleware');
+const { authLimiter } = require('../middleware/rateLimiter');
 
 const router = express.Router();
 
@@ -11,14 +12,28 @@ const router = express.Router();
  * @desc    Register a new Student or NGO account
  * @access  Public
  */
-router.post('/register', validateRegister, authController.register);
+router.post('/register', authLimiter, validateRegister, authController.register);
 
 /**
  * @route   POST /api/v1/auth/login
  * @desc    Authenticate user & get tokens
  * @access  Public
  */
-router.post('/login', validateLogin, authController.login);
+router.post('/login', authLimiter, validateLogin, authController.login);
+
+/**
+ * @route   POST /api/v1/auth/forgot-password
+ * @desc    Request password reset OTP (15-min expiry)
+ * @access  Public
+ */
+router.post('/forgot-password', authLimiter, authController.forgotPassword);
+
+/**
+ * @route   POST /api/v1/auth/reset-password
+ * @desc    Reset password with OTP
+ * @access  Public
+ */
+router.post('/reset-password', authLimiter, authController.resetPassword);
 
 /**
  * @route   POST /api/v1/auth/refresh
