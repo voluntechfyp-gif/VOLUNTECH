@@ -299,6 +299,29 @@ Base URL: `http://localhost:5000/api/v1`
 |--------|----------|--------|-------------|
 | `GET` | `/recommendations` | Student | Get AI-ranked event feed based on TF-IDF & Cosine Similarity with City Boost (response ≤ 2.0s) |
 
+### 🏛️ University Approvals & Hours Verification
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/university/approvals` | Uni / System Admin | List pending volunteer attendance records awaiting institutional approval |
+| `PATCH` | `/university/batch-approve` | Uni / System Admin | High-performance batch approval (`updateMany`) + auto milestone badge awarding |
+| `PATCH` | `/university/dispute/:id` | Uni / System Admin | Dispute attendance record with reason & immutable AuditLog record |
+
+### 📜 Signed PDF Transcripts & Public Verification
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/portfolio/transcript/download` | Student | Stream official volunteer service transcript signed with UUID v4 + HMAC-SHA256 |
+| `GET` | `/portfolio/verify/:trackingId` | Public | Verify authenticity and tamper integrity of any issued transcript credential |
+
+### 📊 Reports & Dashboard Stats
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/events/:id/roster.csv` | NGO / Admin | Export event attendee roster in CSV format (`json2csv`) |
+| `GET` | `/ngo/dashboard/stats` | NGO | View organization volunteer metrics, hours delivered & attendance rates |
+| `GET` | `/admin/stats` | Uni / System Admin | View university & system-wide participation metrics and hours approved |
+
 ---
 
 ## 📊 Sprint Progress
@@ -358,8 +381,18 @@ Base URL: `http://localhost:5000/api/v1`
 | VT-BE-18 | TF-IDF vectorization & cosine similarity service | ✅ Done |
 | VT-BE-19 | Student AI recommendation endpoint (`GET /recommendations`) | ✅ Done |
 
-### 🔜 Sprint 7 – Coming Soon
-> Verified hours management, digital certificates & feedback
+### ✅ Sprint 7 – University Approvals, Badges & PDF Transcripts
+> Batch approvals, milestone badges (Bronze/Silver/Gold), signed PDF transcript, CSV exports & stats
+
+| Ticket | Feature | Status |
+|--------|---------|--------|
+| VT-BE-20 | University admin batch approval & dispute APIs | ✅ Done |
+| VT-BE-21 | Verified hours aggregator & milestone badge engine | ✅ Done |
+| VT-BE-22 | PDFkit signed transcript & public verification (`/portfolio/verify/:trackingId`) | ✅ Done |
+| VT-BE-23 | Event roster CSV export & dashboard stats | ✅ Done |
+
+### 🔜 Sprint 8 – Coming Soon
+> In-app notifications, feedback system & final polish
 
 ---
 
