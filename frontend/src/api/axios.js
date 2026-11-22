@@ -1,0 +1,131 @@
+import axios from 'axios';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
+
+/**
+ * Primary Axios instance configured for VOLUNTECH Backend.
+ * Uses withCredentials: true so that HttpOnly refresh cookies are automatically sent.
+ */
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  timeout: 15000,
+});
+
+// Flag & queue to prevent concurrent duplicate refresh calls
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
+/**
+ * Request Interceptor: Injects Bearer token from localStorage/memory if present.
+ */
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('accessToken');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+/**
+ * Response Interceptor:
+ * 1. Unwraps data or returns standard response envelope.
+ * 2. On 401 TOKEN_EXPIRED, automatically rotates token via POST /auth/refresh and retries queued requests.
+ */
+api.interceptors.response.use(
+  (response) => {
+    return response.data;
+  },
+  async (error) => {
+    const originalRequest = error.config;
+
+    // Do not attempt to refresh if error originated from auth endpoints themselves
+    if (
+      originalRequest?.url?.includes('/auth/login') ||
+      originalRequest?.url?.includes('/auth/refresh') ||
+      originalRequest?.url?.includes('/auth/register')
+    ) {
+      const errResponse = error.response?.data || {
+        success: false,
+        message: error.message || 'Authentication request failed',
+        errors: [],
+      };
+      return Promise.reject(errResponse);
+    }
+
+    // Check for 401 Unauthorized (Expired or Invalid access token)
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+            return api(originalRequest);
+          })
+          .catch((err) => Promise.reject(err));
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        // Call refresh endpoint - server reads HttpOnly cookie
+        const res = await axios.post(
+          `${API_BASE_URL}/auth/refresh`,
+          {},
+          { withCredentials: true }
+        );
+
+        const newAccessToken = res.data?.data?.accessToken;
+
+        if (newAccessToken) {
+          localStorage.setItem('accessToken', newAccessToken);
+          api.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
+          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+          processQueue(null, newAccessToken);
+          return api(originalRequest);
+        } else {
+          throw new Error('No access token returned from refresh');
+        }
+      } catch (refreshErr) {
+        processQueue(refreshErr, null);
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('voluntech_user');
+        // Dispatch custom event so AuthContext can handle logout/redirect gracefully
+        window.dispatchEvent(new CustomEvent('voluntech:unauthorized'));
+        return Promise.reject(refreshErr.response?.data || refreshErr);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
+    const normalizedError = error.response?.data || {
+      success: false,
+      message: error.message || 'An unexpected network error occurred',
+      statusCode: error.response?.status || 500,
+      errors: [],
+    };
+
+    return Promise.reject(normalizedError);
+  }
+);
+
+export default api;
