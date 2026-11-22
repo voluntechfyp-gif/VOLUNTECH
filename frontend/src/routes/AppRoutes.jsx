@@ -30,6 +30,14 @@ const NotFoundPage = lazy(() =>
 const UnauthorizedPage = lazy(() =>
   import('../pages/common/UnauthorizedPage').then((m) => ({ default: m.UnauthorizedPage }))
 );
+const AccountSuspendedPage = lazy(() =>
+  import('../pages/common/AccountSuspendedPage').then((m) => ({ default: m.AccountSuspendedPage }))
+);
+const NgoPendingVerificationPage = lazy(() =>
+  import('../pages/common/NgoPendingVerificationPage').then((m) => ({
+    default: m.NgoPendingVerificationPage,
+  }))
+);
 
 // Student Pages
 const StudentDashboardPage = lazy(() =>
@@ -114,8 +122,9 @@ const AdminAnalyticsPage = lazy(() =>
 
 // Root index redirector component
 const RootRedirector = () => {
-  const { isAuthenticated, getHomeRoute } = useAuth();
+  const { isAuthenticated, getHomeRoute, isSuspended } = useAuth();
   if (isAuthenticated) {
+    if (isSuspended) return <Navigate to="/suspended" replace />;
     return <Navigate to={getHomeRoute()} replace />;
   }
   return <Navigate to="/login" replace />;
@@ -172,9 +181,23 @@ export const AppRoutes = () => {
           <Route index element={<Navigate to="/ngo/dashboard" replace />} />
           <Route path="dashboard" element={<NgoDashboardPage />} />
           <Route path="events" element={<NgoEventsPage />} />
-          <Route path="create-event" element={<NgoCreateEventPage />} />
+          <Route
+            path="create-event"
+            element={
+              <ProtectedRoute allowedRoles={['ngo', 'NGO']} requireVerifiedNgo>
+                <NgoCreateEventPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="applicants" element={<NgoApplicantsPage />} />
-          <Route path="attendance" element={<NgoQrAttendancePage />} />
+          <Route
+            path="attendance"
+            element={
+              <ProtectedRoute allowedRoles={['ngo', 'NGO']} requireVerifiedNgo>
+                <NgoQrAttendancePage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="roster" element={<NgoRosterPage />} />
           <Route path="broadcasts" element={<NgoBroadcastPage />} />
           <Route path="analytics" element={<NgoAnalyticsPage />} />
@@ -199,14 +222,26 @@ export const AppRoutes = () => {
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboardPage />} />
           <Route path="ngo-verification" element={<AdminNgoVerificationPage />} />
-          <Route path="batch-approval" element={<AdminBatchApprovalPage />} />
+          <Route
+            path="batch-approval"
+            element={
+              <ProtectedRoute
+                allowedRoles={['university_admin', 'system_admin', 'UniversityAdmin', 'SystemAdmin']}
+                requiredPermission="canBatchApprove"
+              >
+                <AdminBatchApprovalPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="users" element={<AdminUserManagementPage />} />
           <Route path="disputes" element={<AdminDisputesPage />} />
           <Route path="taxonomy" element={<AdminTaxonomyPage />} />
           <Route path="analytics" element={<AdminAnalyticsPage />} />
         </Route>
 
-        {/* Status Routes */}
+        {/* Status Views */}
+        <Route path="/suspended" element={<AccountSuspendedPage />} />
+        <Route path="/ngo/pending-verification" element={<NgoPendingVerificationPage />} />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
