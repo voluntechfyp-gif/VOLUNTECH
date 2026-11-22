@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 48" fill="none">
+  <rect width="44" height="44" rx="12" fill="#2563EB"/>
+  <path d="M13 16L22 30L31 16" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="22" cy="12" r="2.5" fill="#93C5FD"/>
+  <text x="56" y="28" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="800" fill="#0F172A" letter-spacing="-0.5">Volun<tspan fill="#2563EB">Tech</tspan></text>
+  <text x="56" y="38" font-family="'Plus Jakarta Sans', sans-serif" font-size="8.5" font-weight="600" fill="#64748B" letter-spacing="1">AI MANAGEMENT PORTAL</text>
+</svg>
