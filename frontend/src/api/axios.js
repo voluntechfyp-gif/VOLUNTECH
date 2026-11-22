@@ -47,7 +47,7 @@ api.interceptors.request.use(
 /**
  * Response Interceptor:
  * 1. Unwraps data or returns standard response envelope.
- * 2. On 401 TOKEN_EXPIRED, automatically rotates token via POST /auth/refresh and retries queued requests.
+ * 2. On 401 TOKEN_EXPIRED or UNAUTHORIZED, automatically rotates token via POST /auth/refresh and retries queued requests.
  */
 api.interceptors.response.use(
   (response) => {
@@ -100,15 +100,22 @@ api.interceptors.response.use(
           localStorage.setItem('accessToken', newAccessToken);
           api.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+
+          // Notify AuthContext of token refresh
+          window.dispatchEvent(
+            new CustomEvent('voluntech:token_refreshed', { detail: { token: newAccessToken } })
+          );
+
           processQueue(null, newAccessToken);
           return api(originalRequest);
         } else {
-          throw new Error('No access token returned from refresh');
+          throw new Error('No access token returned from refresh endpoint');
         }
       } catch (refreshErr) {
         processQueue(refreshErr, null);
         localStorage.removeItem('accessToken');
         localStorage.removeItem('voluntech_user');
+
         // Dispatch custom event so AuthContext can handle logout/redirect gracefully
         window.dispatchEvent(new CustomEvent('voluntech:unauthorized'));
         return Promise.reject(refreshErr.response?.data || refreshErr);
