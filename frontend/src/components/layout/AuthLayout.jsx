@@ -20,8 +20,8 @@ export const AuthLayout = () => {
       </div>
 
       {/* Centered Content Card */}
-      <div className="flex-1 flex items-center justify-center my-8">
-        <div className="w-full max-w-md">
+      <div className="flex-1 flex items-center justify-center my-6 sm:my-10">
+        <div className="w-full max-w-2xl flex justify-center">
           <Outlet />
         </div>
       </div>
