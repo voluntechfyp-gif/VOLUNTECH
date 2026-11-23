@@ -7,256 +7,380 @@ import {
   Clock,
   CheckCircle2,
   Hourglass,
-  Trophy,
+  BarChart3,
   QrCode,
   FileText,
   UserCheck,
   Sparkles,
   MapPin,
   Calendar,
-  ArrowRight,
+  Check,
+  Trophy,
 } from 'lucide-react';
 
 export const StudentDashboardPage = () => {
   const { user, profile } = useAuth();
 
-  const approvedHours = profile?.totalApprovedHours || 0;
-  const pendingHours = profile?.totalPendingHours || 0;
+  const approvedHours = profile?.totalApprovedHours ?? 128;
+  const eventsCompleted = profile?.eventsCompleted ?? 24;
+  const pendingHours = profile?.totalPendingHours ?? 5;
+  const userName = user?.name?.split(' ')[0] || 'Ashfaq';
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
+      {/* ── Top Greeting Banner (Matches UI/Student Dashboard.png) ── */}
       <div>
-        <h1 className="text-2xl font-extrabold text-surface-900 tracking-tight flex items-center gap-2">
-          Good Morning, {user?.name?.split(' ')[0] || 'Ashfaq'} 👋
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-surface-900 tracking-tight flex items-center gap-2">
+          Good Morning, {userName} 👋
         </h1>
-        <p className="text-xs text-surface-500 mt-1">
-          Discover verified opportunities matching your skills and interests.
+        <p className="text-xs sm:text-sm text-surface-500 mt-1">
+          Discover opportunities that match your skills and interests.
         </p>
       </div>
 
-      {/* Metrics Row Matching "Student Dashboard.png" */}
+      {/* ── 4 Metric Stat Cards (Matches UI/Student Dashboard.png) ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-4 border-l-4 border-l-brand-600">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center text-brand-600">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-2xl font-black text-surface-900">{approvedHours}</p>
-              <p className="text-[11px] font-bold uppercase text-surface-400 tracking-wider">
-                Approved Hours
-              </p>
-            </div>
+        {/* Card 1: Volunteer Hours */}
+        <Card className="p-5 flex items-center gap-4 bg-white shadow-sm border border-surface-200/80 rounded-2xl">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <Clock className="w-6 h-6" />
+          </div>
+          <div>
+            <p className="text-2xl sm:text-3xl font-black text-surface-900">{approvedHours}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-surface-400">
+              VOLUNTEER HOURS
+            </p>
           </div>
         </Card>
 
-        <Card className="p-4 border-l-4 border-l-emerald-600">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-2xl font-black text-surface-900">
-                {profile?.badges?.length || 0}
-              </p>
-              <p className="text-[11px] font-bold uppercase text-surface-400 tracking-wider">
-                Badges Earned
-              </p>
-            </div>
+        {/* Card 2: Events Completed */}
+        <Card className="p-5 flex items-center gap-4 bg-white shadow-sm border border-surface-200/80 rounded-2xl">
+          <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-6 h-6" />
+          </div>
+          <div>
+            <p className="text-2xl sm:text-3xl font-black text-surface-900">{eventsCompleted}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-surface-400">
+              EVENTS COMPLETED
+            </p>
           </div>
         </Card>
 
-        <Card className="p-4 border-l-4 border-l-amber-600">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
-              <Hourglass className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-2xl font-black text-surface-900">{pendingHours}</p>
-              <p className="text-[11px] font-bold uppercase text-surface-400 tracking-wider">
-                Pending Hours
-              </p>
-            </div>
+        {/* Card 3: Applications Pending */}
+        <Card className="p-5 flex items-center gap-4 bg-white shadow-sm border border-surface-200/80 rounded-2xl">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <Hourglass className="w-6 h-6" />
+          </div>
+          <div>
+            <p className="text-2xl sm:text-3xl font-black text-surface-900">{pendingHours}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-surface-400">
+              APPLICATIONS PENDING
+            </p>
           </div>
         </Card>
 
-        <Card className="p-4 border-l-4 border-l-indigo-600">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
-              <Trophy className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-2xl font-black text-surface-900">Top 10%</p>
-              <p className="text-[11px] font-bold uppercase text-surface-400 tracking-wider">
-                Campus Rank
-              </p>
-            </div>
+        {/* Card 4: Current Rank */}
+        <Card className="p-5 flex items-center gap-4 bg-white shadow-sm border border-surface-200/80 rounded-2xl">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <BarChart3 className="w-6 h-6" />
+          </div>
+          <div>
+            <p className="text-2xl sm:text-3xl font-black text-surface-900">Top 10%</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-surface-400">
+              CURRENT RANK
+            </p>
           </div>
         </Card>
       </div>
 
+      {/* ── Main Grid: Opportunities & Right Side Panel ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: AI Recommendations Feed */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-brand-600" />
-              <h2 className="text-lg font-bold text-surface-900">
-                AI Recommended Opportunities
-              </h2>
-            </div>
-            <Link
-              to="/student/opportunities"
-              className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1"
-            >
-              <span>Explore All</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+        {/* Left 2 Columns: AI Recommended Opportunities Feed */}
+        <div className="lg:col-span-2 space-y-5">
+          <div className="flex items-center gap-2">
+            <span className="text-lg">🤖</span>
+            <h2 className="text-lg sm:text-xl font-bold text-surface-900">
+              AI Recommended Opportunities
+            </h2>
           </div>
 
-          {/* AI Banner */}
-          <div className="p-4 rounded-2xl bg-brand-50 border border-brand-100 flex items-start gap-3">
-            <Sparkles className="w-5 h-5 text-brand-600 shrink-0 mt-0.5" />
-            <div className="text-xs text-brand-900 flex-1">
-              <p className="font-semibold">Personalized Recommendations Active</p>
-              <p className="text-brand-700 mt-0.5">
-                Matched against your registered skills in{' '}
-                <strong>{profile?.department || 'Computer Science'}</strong> and{' '}
-                <strong>{profile?.city || 'your city'}</strong>.
+          {/* AI Banner Explainer (Matches UI/Student Dashboard.png) */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-brand-50/70 border border-brand-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <p className="text-xs text-surface-700 leading-relaxed">
+                Why these recommendations? Because you selected:{' '}
+                <strong className="text-surface-900">Software Engineering</strong>,{' '}
+                <strong className="text-surface-900">Teaching</strong>,{' '}
+                <strong className="text-surface-900">Faisalabad</strong>,{' '}
+                <strong className="text-surface-900">Community Service</strong>.
               </p>
             </div>
-            <Badge variant="primary" size="sm">
-              96% AI Confidence
-            </Badge>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white text-brand-700 border border-brand-200/80 shadow-xs shrink-0">
+              <Sparkles className="w-3.5 h-3.5 text-brand-600" />
+              <span>AI Confidence: 96%</span>
+            </div>
           </div>
 
-          {/* Opportunity Cards List */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card hover className="p-5 flex flex-col justify-between">
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <Badge variant="primary" dot>
-                    95% Match
-                  </Badge>
-                  <span className="text-[11px] text-surface-400 font-medium">4 spots left</span>
+          {/* 3 AI Opportunity Cards (Matches UI/Student Dashboard.png) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {/* Card 1: STEM Tutoring */}
+            <Card hover className="p-4 flex flex-col justify-between rounded-2xl border-surface-200">
+              <div className="space-y-3">
+                <div className="relative h-28 rounded-xl bg-gradient-to-br from-blue-100 to-indigo-50 flex items-center justify-center overflow-hidden">
+                  <span className="text-4xl">👨‍🏫</span>
+                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-brand-700 backdrop-blur-xs shadow-xs flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-brand-600" />
+                    <span>95% Match</span>
+                  </div>
+                  <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600 text-white">
+                    Ed
+                  </div>
                 </div>
-                <h3 className="text-sm font-bold text-surface-900">
-                  Community Coding Bootcamp
-                </h3>
-                <div className="space-y-1 text-xs text-surface-500">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-surface-400" />
-                    <span>Tech Hub, {profile?.city || 'Islamabad'}</span>
+
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="font-bold text-sm text-surface-900 truncate">STEM Youth Tutoring</h3>
+                    <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5 text-surface-400" />
-                    <span>Starts Saturday, 10:00 AM</span>
+                  <div className="mt-1 space-y-1 text-xs text-surface-500">
+                    <p className="flex items-center gap-1.5">
+                      <MapPin className="w-3 h-3 text-surface-400" />
+                      <span>Faisalabad, Downtown</span>
+                    </p>
+                    <p className="flex items-center gap-1.5">
+                      <Calendar className="w-3 h-3 text-surface-400" />
+                      <span>Next Saturday, 10:00 AM</span>
+                    </p>
                   </div>
+                </div>
+
+                <div className="flex flex-wrap gap-1">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-surface-100 text-surface-600">
+                    Teaching
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-surface-100 text-surface-600">
+                    Programming
+                  </span>
                 </div>
               </div>
-              <div className="pt-4 border-t border-surface-100 mt-4 flex items-center justify-between">
-                <span className="text-xs font-bold text-brand-600">6.0 Verified Hours</span>
-                <Link to="/student/opportunities" className="btn-primary text-xs py-1.5 px-3">
-                  View Event
-                </Link>
+
+              <div className="pt-3 border-t border-surface-100 mt-3 space-y-1.5">
+                <div className="flex justify-between text-[11px] font-semibold text-surface-500">
+                  <span>Capacity</span>
+                  <span className="text-surface-700 font-bold">12/50 spots</span>
+                </div>
+                <div className="w-full bg-surface-100 h-1.5 rounded-full overflow-hidden">
+                  <div className="bg-brand-600 h-1.5 rounded-full" style={{ width: '24%' }} />
+                </div>
               </div>
             </Card>
 
-            <Card hover className="p-5 flex flex-col justify-between">
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <Badge variant="success" dot>
-                    88% Match
-                  </Badge>
-                  <span className="text-[11px] text-surface-400 font-medium">12 spots left</span>
+            {/* Card 2: Web Dev Workshop */}
+            <Card hover className="p-4 flex flex-col justify-between rounded-2xl border-surface-200">
+              <div className="space-y-3">
+                <div className="relative h-28 rounded-xl bg-gradient-to-br from-indigo-100 to-purple-50 flex items-center justify-center overflow-hidden">
+                  <span className="text-4xl">💻</span>
+                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-brand-700 backdrop-blur-xs shadow-xs flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-brand-600" />
+                    <span>92% Match</span>
+                  </div>
+                  <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-600 text-white">
+                    Code
+                  </div>
                 </div>
-                <h3 className="text-sm font-bold text-surface-900">
-                  Youth STEM Robotics Workshop
-                </h3>
-                <div className="space-y-1 text-xs text-surface-500">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-surface-400" />
-                    <span>City Science Center</span>
+
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="font-bold text-sm text-surface-900 truncate">Web Dev Workshop</h3>
+                    <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5 text-surface-400" />
-                    <span>Next Tuesday, 09:00 AM</span>
+                  <div className="mt-1 space-y-1 text-xs text-surface-500">
+                    <p className="flex items-center gap-1.5">
+                      <MapPin className="w-3 h-3 text-surface-400" />
+                      <span>Tech Hub, Faisalabad</span>
+                    </p>
+                    <p className="flex items-center gap-1.5">
+                      <Calendar className="w-3 h-3 text-surface-400" />
+                      <span>Oct 15 - Oct 17</span>
+                    </p>
                   </div>
+                </div>
+
+                <div className="flex flex-wrap gap-1">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-surface-100 text-surface-600">
+                    Software Eng
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-surface-100 text-surface-600">
+                    Mentoring
+                  </span>
                 </div>
               </div>
-              <div className="pt-4 border-t border-surface-100 mt-4 flex items-center justify-between">
-                <span className="text-xs font-bold text-brand-600">4.5 Verified Hours</span>
-                <Link to="/student/opportunities" className="btn-primary text-xs py-1.5 px-3">
-                  View Event
-                </Link>
+
+              <div className="pt-3 border-t border-surface-100 mt-3 space-y-1.5">
+                <div className="flex justify-between text-[11px] font-semibold text-surface-500">
+                  <span>Capacity</span>
+                  <span className="text-surface-700 font-bold">45/50 spots</span>
+                </div>
+                <div className="w-full bg-surface-100 h-1.5 rounded-full overflow-hidden">
+                  <div className="bg-brand-600 h-1.5 rounded-full" style={{ width: '90%' }} />
+                </div>
+              </div>
+            </Card>
+
+            {/* Card 3: Community IT Support */}
+            <Card hover className="p-4 flex flex-col justify-between rounded-2xl border-surface-200">
+              <div className="space-y-3">
+                <div className="relative h-28 rounded-xl bg-gradient-to-br from-emerald-100 to-teal-50 flex items-center justify-center overflow-hidden">
+                  <span className="text-4xl">🤝</span>
+                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-brand-700 backdrop-blur-xs shadow-xs flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-brand-600" />
+                    <span>88% Match</span>
+                  </div>
+                  <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-600 text-white">
+                    IT
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="font-bold text-sm text-surface-900 truncate">Community IT Setup</h3>
+                    <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  </div>
+                  <div className="mt-1 space-y-1 text-xs text-surface-500">
+                    <p className="flex items-center gap-1.5">
+                      <MapPin className="w-3 h-3 text-surface-400" />
+                      <span>City Library, Faisalabad</span>
+                    </p>
+                    <p className="flex items-center gap-1.5">
+                      <Calendar className="w-3 h-3 text-surface-400" />
+                      <span>Flexible Schedule</span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-1">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-surface-100 text-surface-600">
+                    IT Support
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-surface-100 text-surface-600">
+                    Community
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-surface-100 mt-3 space-y-1.5">
+                <div className="flex justify-between text-[11px] font-semibold text-surface-500">
+                  <span>Capacity</span>
+                  <span className="text-surface-700 font-bold">2/5 spots</span>
+                </div>
+                <div className="w-full bg-surface-100 h-1.5 rounded-full overflow-hidden">
+                  <div className="bg-amber-600 h-1.5 rounded-full" style={{ width: '40%' }} />
+                </div>
               </div>
             </Card>
           </div>
         </div>
 
-        {/* Right Column: Quick Actions & Milestone Progress */}
-        <div className="space-y-4">
-          {/* Milestone Card */}
-          <Card className="p-5 border-t-4 border-t-amber-500">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 font-black">
-                🏅
+        {/* Right 1 Column: Tier Badge, Quick Actions & Activity (Matches UI/Student Dashboard.png) */}
+        <div className="space-y-6">
+          {/* Gold Volunteer Tier Card */}
+          <Card className="p-5 bg-white border border-surface-200 rounded-2xl shadow-sm">
+            <div className="flex items-center gap-3.5 mb-4">
+              <div className="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-white text-xl font-black shadow-sm">
+                <Trophy className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-surface-900">Milestone Honor</h3>
-                <p className="text-xs text-surface-500">Tier: Bronze Volunteer</p>
+                <h3 className="font-extrabold text-base text-surface-900 leading-tight">
+                  Gold Volunteer
+                </h3>
+                <p className="text-xs text-surface-400">Level 4 Achiever</p>
               </div>
             </div>
+
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-semibold">
-                <span className="text-surface-600">Progress to Silver</span>
-                <span className="text-brand-600">{approvedHours} / 100 hrs</span>
+              <div className="flex justify-between text-xs font-semibold text-surface-600">
+                <span>Progress to Platinum</span>
+                <span className="font-bold text-surface-800">{approvedHours}/150 hrs</span>
               </div>
-              <div className="w-full bg-surface-100 rounded-full h-2 overflow-hidden">
+              <div className="w-full bg-surface-100 h-2 rounded-full overflow-hidden">
                 <div
                   className="bg-brand-600 h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${Math.min((approvedHours / 100) * 100, 100)}%` }}
+                  style={{ width: `${Math.min((approvedHours / 150) * 100, 100)}%` }}
                 />
               </div>
             </div>
           </Card>
 
-          {/* Quick Actions */}
-          <Card className="p-5 space-y-3">
+          {/* Quick Actions Panel */}
+          <Card className="p-5 bg-white border border-surface-200 rounded-2xl shadow-sm space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-surface-400">
-              Quick Actions
+              QUICK ACTIONS
             </h3>
             <div className="space-y-2">
               <Link
                 to="/student/events"
-                className="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-50 hover:bg-surface-100 text-xs font-bold text-surface-800 transition-colors"
+                className="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-50 hover:bg-surface-100/80 text-xs font-bold text-surface-800 transition-colors"
               >
-                <div className="p-2 rounded-lg bg-brand-100 text-brand-600">
+                <div className="p-2 rounded-xl bg-blue-100 text-blue-600">
                   <QrCode className="w-4 h-4" />
                 </div>
-                <span>Scan Attendance QR</span>
+                <span>Scan Event QR</span>
               </Link>
 
               <Link
                 to="/student/achievements"
-                className="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-50 hover:bg-surface-100 text-xs font-bold text-surface-800 transition-colors"
+                className="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-50 hover:bg-surface-100/80 text-xs font-bold text-surface-800 transition-colors"
               >
-                <div className="p-2 rounded-lg bg-indigo-100 text-indigo-600">
+                <div className="p-2 rounded-xl bg-indigo-100 text-indigo-600">
                   <FileText className="w-4 h-4" />
                 </div>
-                <span>Download Official Transcript</span>
+                <span>Download Transcript</span>
               </Link>
 
               <Link
                 to="/student/profile"
-                className="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-50 hover:bg-surface-100 text-xs font-bold text-surface-800 transition-colors"
+                className="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-50 hover:bg-surface-100/80 text-xs font-bold text-surface-800 transition-colors"
               >
-                <div className="p-2 rounded-lg bg-emerald-100 text-emerald-600">
+                <div className="p-2 rounded-xl bg-emerald-100 text-emerald-600">
                   <UserCheck className="w-4 h-4" />
                 </div>
-                <span>Update Skills & Interests</span>
+                <span>Update Skills Profile</span>
               </Link>
+            </div>
+          </Card>
+
+          {/* Recent Activity Timeline */}
+          <Card className="p-5 bg-white border border-surface-200 rounded-2xl shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-surface-400">
+                RECENT ACTIVITY
+              </h3>
+              <Link to="/student/events" className="text-xs font-semibold text-brand-600 hover:underline">
+                View All
+              </Link>
+            </div>
+
+            <div className="space-y-4 relative before:absolute before:inset-0 before:left-2 before:w-0.5 before:bg-surface-200 pl-6">
+              <div className="relative space-y-0.5">
+                <span className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-blue-600 ring-4 ring-white" />
+                <p className="text-xs font-bold text-surface-900">Completed Beach Cleanup</p>
+                <p className="text-[11px] text-surface-400">Earned 4 hours · 2 days ago</p>
+              </div>
+
+              <div className="relative space-y-0.5">
+                <span className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-blue-600 ring-4 ring-white" />
+                <p className="text-xs font-bold text-surface-900">Applied for Code Camp</p>
+                <p className="text-[11px] text-surface-400">Application pending · 3 days ago</p>
+              </div>
+
+              <div className="relative space-y-0.5">
+                <span className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-surface-300 ring-4 ring-white" />
+                <p className="text-xs font-bold text-surface-900">Updated Profile Skills</p>
+                <p className="text-[11px] text-surface-400">Added 'React.js' · 1 week ago</p>
+              </div>
             </div>
           </Card>
         </div>
