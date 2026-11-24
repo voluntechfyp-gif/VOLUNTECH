@@ -19,6 +19,7 @@ import {
   Tag,
   TrendingUp,
   FileSpreadsheet,
+  Settings,
   LogOut,
   HelpCircle,
   X,
@@ -49,6 +50,7 @@ export const Sidebar = ({ mobileOpen, setMobileOpen }) => {
         { label: 'Roster & Hours', path: '/ngo/roster', icon: FileSpreadsheet },
         { label: 'Broadcasts', path: '/ngo/broadcasts', icon: Megaphone },
         { label: 'Analytics', path: '/ngo/analytics', icon: BarChart3 },
+        { label: 'Settings & Documents', path: '/ngo/settings', icon: Settings },
       ];
     }
 

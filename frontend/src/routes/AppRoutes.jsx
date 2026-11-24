@@ -90,6 +90,9 @@ const NgoBroadcastPage = lazy(() =>
 const NgoAnalyticsPage = lazy(() =>
   import('../pages/ngo/NgoAnalyticsPage').then((m) => ({ default: m.NgoAnalyticsPage }))
 );
+const NgoSettingsPage = lazy(() =>
+  import('../pages/ngo/NgoSettingsPage').then((m) => ({ default: m.NgoSettingsPage }))
+);
 
 // Admin Pages
 const AdminDashboardPage = lazy(() =>
@@ -201,6 +204,7 @@ export const AppRoutes = () => {
           <Route path="roster" element={<NgoRosterPage />} />
           <Route path="broadcasts" element={<NgoBroadcastPage />} />
           <Route path="analytics" element={<NgoAnalyticsPage />} />
+          <Route path="settings" element={<NgoSettingsPage />} />
         </Route>
 
         {/* Protected University / System Admin Portal Routes */}
