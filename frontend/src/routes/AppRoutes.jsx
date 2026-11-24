@@ -169,6 +169,7 @@ export const AppRoutes = () => {
           <Route path="events" element={<StudentEventsPage />} />
           <Route path="events/details" element={<StudentEventDetailsPage />} />
           <Route path="profile" element={<StudentProfilePage />} />
+          <Route path="settings" element={<Navigate to="/student/profile" replace />} />
           <Route path="achievements" element={<StudentAchievementsPage />} />
         </Route>
 
