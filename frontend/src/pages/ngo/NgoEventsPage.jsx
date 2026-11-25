@@ -201,8 +201,8 @@ export const NgoEventsPage = () => {
                               ev.status === 'Cancelled'
                                 ? 'danger'
                                 : ev.status === 'Completed'
-                                ? 'neutral'
-                                : 'success'
+                                  ? 'neutral'
+                                  : 'success'
                             }
                             size="sm"
                             dot
