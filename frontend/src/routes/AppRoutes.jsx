@@ -64,6 +64,11 @@ const StudentAchievementsPage = lazy(() =>
     default: m.StudentAchievementsPage,
   }))
 );
+const StudentQrScannerPage = lazy(() =>
+  import('../pages/student/StudentQrScannerPage').then((m) => ({
+    default: m.StudentQrScannerPage,
+  }))
+);
 
 // NGO Pages
 const NgoDashboardPage = lazy(() =>
@@ -169,6 +174,8 @@ export const AppRoutes = () => {
           <Route path="events" element={<StudentEventsPage />} />
           <Route path="events/details" element={<StudentEventDetailsPage />} />
           <Route path="events/details/:id" element={<StudentEventDetailsPage />} />
+          <Route path="scan" element={<StudentQrScannerPage />} />
+          <Route path="scan/:eventId" element={<StudentQrScannerPage />} />
           <Route path="profile" element={<StudentProfilePage />} />
           <Route path="settings" element={<Navigate to="/student/profile" replace />} />
           <Route path="achievements" element={<StudentAchievementsPage />} />

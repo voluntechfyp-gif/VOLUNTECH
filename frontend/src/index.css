@@ -57,3 +57,53 @@
     @apply bg-white rounded-2xl border border-surface-200/80 shadow-card p-5 transition-shadow hover:shadow-elevated;
   }
 }
+
+@keyframes qr-scan-line {
+  0%, 100% {
+    top: 10%;
+    opacity: 0.85;
+  }
+  50% {
+    top: 88%;
+    opacity: 1;
+  }
+}
+
+@keyframes scale-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shake-x {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20%, 60% {
+    transform: translateX(-6px);
+  }
+  40%, 80% {
+    transform: translateX(6px);
+  }
+}
+
+.animate-qr-scan {
+  animation: qr-scan-line 2.2s ease-in-out infinite;
+}
+
+.animate-scale-pop {
+  animation: scale-pop 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-shake-x {
+  animation: shake-x 0.45s ease-in-out;
+}

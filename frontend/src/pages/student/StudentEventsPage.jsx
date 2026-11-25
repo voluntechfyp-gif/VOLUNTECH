@@ -245,11 +245,17 @@ export const StudentEventsPage = () => {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
-              to={`/student/events/details/${featuredUpcoming.eventId?._id}`}
+              to={`/student/scan/${featuredUpcoming.eventId?._id}`}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-brand-700 hover:bg-brand-50 text-xs font-extrabold shadow-sm"
             >
               <QrCode className="w-4 h-4" />
-              <span>View & Check-In</span>
+              <span>Scan Attendance</span>
+            </Link>
+            <Link
+              to={`/student/events/details/${featuredUpcoming.eventId?._id}`}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors"
+            >
+              <span>Event Details</span>
             </Link>
           </div>
         </div>

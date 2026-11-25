@@ -21,6 +21,7 @@ import {
   AlertCircle,
   X,
   XCircle,
+  QrCode,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { DEMO_DISCOVERY_EVENTS, computeEventMatchPercentage } from '../../utils/eventDiscovery';
@@ -429,6 +430,15 @@ export const StudentEventDetailsPage = () => {
                     <span>{buttonState.primaryLabel}</span>
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                   </div>
+                  {rsvpStatus === 'Accepted' && (
+                    <Link
+                      to={`/student/scan/${targetEventId}`}
+                      className="w-full py-2.5 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors"
+                    >
+                      <QrCode className="w-4 h-4" />
+                      <span>Scan Attendance QR</span>
+                    </Link>
+                  )}
                   <Button
                     type="button"
                     variant="danger"
