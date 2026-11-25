@@ -50,6 +50,14 @@ export const eventsApi = {
   getSkillTags: async (params = {}) => {
     return api.get('/skill-tags', { params });
   },
+
+  /**
+   * Fetch AI-ranked personalized event recommendations (Student only)
+   * @param {object} params - Optional { limit }
+   */
+  getRecommendations: async (params = {}) => {
+    return api.get('/recommendations', { params });
+  },
 };
 
 export default eventsApi;
