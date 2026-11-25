@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 import { eventsApi } from '../../api/events';
 import { attendanceApi } from '../../api/attendance';
 import { rsvpApi } from '../../api/rsvp';
-import { getSocket, connectSocket, joinEventRoom, leaveEventRoom } from '../../api/socket';
+import { useLiveAttendance } from '../../hooks/useLiveAttendance';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import {
@@ -64,7 +64,6 @@ export const NgoQrAttendancePage = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Live Socket & Attendance Metrics State
-  const [socketConnected, setSocketConnected] = useState(() => Boolean(getSocket()?.connected));
   const [liveStats, setLiveStats] = useState({
     totalCheckedIn: 42,
     currentlyPresent: 24,
@@ -213,7 +212,7 @@ export const NgoQrAttendancePage = () => {
     return () => clearInterval(interval);
   }, [selectedEventId, fetchOrRotateQr]);
 
-  // ── 4. Fetch Live Attendance Count + Accepted Roster + Connect Socket.io ───
+  // ── 4. Fetch Live Attendance Count + Accepted Roster + Subscribe Socket Hook ─
   useEffect(() => {
     if (!selectedEventId) return;
     let active = true;
@@ -248,15 +247,13 @@ export const NgoQrAttendancePage = () => {
     };
 
     loadLiveSummaryAndRoster();
-
-    // Wire Socket.io room listener (`attendance:update`)
-    const s = connectSocket();
-    const handleConnect = () => {
-      setSocketConnected(true);
-      joinEventRoom(selectedEventId);
+    return () => {
+      active = false;
     };
-    const handleDisconnect = () => setSocketConnected(false);
-    const handleAttendanceUpdate = (payload) => {
+  }, [selectedEventId, usingDemoData]);
+
+  const handleQrLiveUpdate = useCallback(
+    (payload) => {
       if (String(payload?.eventId) !== String(selectedEventId)) return;
 
       setRecentActivity((prev) => mergeLiveActivityEvent(prev, payload));
@@ -264,7 +261,7 @@ export const NgoQrAttendancePage = () => {
       attendanceApi
         .getLiveCount(selectedEventId)
         .then((res) => {
-          if (active && res?.success && res.data) {
+          if (res?.success && res.data) {
             setLiveStats(res.data);
           }
         })
@@ -274,24 +271,15 @@ export const NgoQrAttendancePage = () => {
             totalCheckedIn: payload.liveCount ?? prev.totalCheckedIn + 1,
           }));
         });
-    };
+    },
+    [selectedEventId]
+  );
 
-    if (s.connected) {
-      joinEventRoom(selectedEventId);
-    }
-
-    s.on('connect', handleConnect);
-    s.on('disconnect', handleDisconnect);
-    s.on('attendance:update', handleAttendanceUpdate);
-
-    return () => {
-      active = false;
-      leaveEventRoom(selectedEventId);
-      s.off('connect', handleConnect);
-      s.off('disconnect', handleDisconnect);
-      s.off('attendance:update', handleAttendanceUpdate);
-    };
-  }, [selectedEventId, usingDemoData]);
+  const { isConnected: socketConnected } = useLiveAttendance({
+    eventIds: selectedEventId ? [selectedEventId] : [],
+    enabled: Boolean(selectedEventId),
+    onAttendanceUpdate: handleQrLiveUpdate,
+  });
 
   // Listen to native fullscreen exit events
   useEffect(() => {

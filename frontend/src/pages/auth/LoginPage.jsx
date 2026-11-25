@@ -234,21 +234,28 @@ export const LoginPage = () => {
           <div className="mt-2 p-3 bg-white/80 backdrop-blur-sm rounded-2xl border border-surface-200/80 shadow-sm flex flex-wrap items-center justify-center gap-2 animate-in fade-in duration-200">
             <button
               type="button"
-              onClick={() => handleDemoFill('student@voluntech.org', 'Password123!')}
+              onClick={() => handleDemoFill('student@nust.edu.pk', 'StudentPassword123!')}
               className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition-colors"
             >
               🎓 Student
             </button>
             <button
               type="button"
-              onClick={() => handleDemoFill('ngo@voluntech.org', 'Password123!')}
+              onClick={() => handleDemoFill('contact@edhi.org.pk', 'EdhiPassword123!')}
               className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
             >
               🏢 NGO
             </button>
             <button
               type="button"
-              onClick={() => handleDemoFill('admin@voluntech.org', 'Password123!')}
+              onClick={() => handleDemoFill('uniadmin@nust.edu.pk', 'UniAdminPassword123!')}
+              className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-colors"
+            >
+              🏛️ Uni Admin
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDemoFill('admin@voluntech.org', 'AdminPassword123!')}
               className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200 transition-colors"
             >
               ⚙️ Admin
