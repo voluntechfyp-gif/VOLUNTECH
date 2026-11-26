@@ -19,6 +19,8 @@ import {
   lngLatToWorldPx,
   worldPxToLngLat,
 } from '../../utils/eventCreation';
+import { useGeolocation } from '../../hooks/useGeolocation';
+import Toast from '../ui/Toast';
 
 /**
  * Interactive Mapbox GL JS Pin-Drop Map Component.
@@ -47,10 +49,22 @@ export const MapboxPinDrop = ({
   const [viewCenter, setViewCenter] = useState(coordinates);
   const [searchQuery, setSearchQuery] = useState('');
   const [searching, setSearching] = useState(false);
-  const [locating, setLocating] = useState(false);
   const [mapboxReady, setMapboxReady] = useState(false);
   const [mapboxFailed, setMapboxFailed] = useState(false);
   const [tileErrorCount, setTileErrorCount] = useState(0);
+
+  const {
+    accuracy: gpsAccuracy,
+    isLocating: locating,
+    toastAlert: gpsToastAlert,
+    requestSingleFix,
+    clearToast: clearGpsToast,
+  } = useGeolocation({
+    autoStart: false,
+    maxAccuracy: 20,
+    strictLessThan: true,
+    timeout: 8000,
+  });
 
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -270,25 +284,19 @@ export const MapboxPinDrop = ({
     }
   };
 
-  const handleUseCurrentLocation = () => {
-    if (!navigator?.geolocation) return;
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const next = [
-          Number(pos.coords.longitude.toFixed(6)),
-          Number(pos.coords.latitude.toFixed(6)),
-        ];
-        onCoordinatesChange?.(next);
-        setViewCenter(next);
-        reverseLookupAddress(next);
-        setLocating(false);
-      },
-      () => {
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
+  const handleUseCurrentLocation = async () => {
+    try {
+      const pos = await requestSingleFix();
+      const next = [
+        Number(pos.longitude.toFixed(6)),
+        Number(pos.latitude.toFixed(6)),
+      ];
+      onCoordinatesChange?.(next);
+      setViewCenter(next);
+      reverseLookupAddress(next);
+    } catch {
+      // User-facing feedback is surfaced via gpsToastAlert
+    }
   };
 
   const handleSaveToken = () => {
@@ -402,9 +410,17 @@ export const MapboxPinDrop = ({
           ) : (
             <Crosshair className="w-3.5 h-3.5 text-brand-600" />
           )}
-          <span>Use My GPS</span>
+          <span>{gpsAccuracy !== null ? `GPS (±${gpsAccuracy}m)` : 'Use My GPS'}</span>
         </button>
       </div>
+
+      {gpsToastAlert && (
+        <Toast
+          toast={gpsToastAlert}
+          onClose={clearGpsToast}
+          autoHideMs={5000}
+        />
+      )}
 
       {/* Interactive Map Canvas */}
       <div className="relative w-full h-[340px] sm:h-[390px] rounded-2xl border border-surface-200 overflow-hidden bg-slate-100 shadow-inner select-none">

@@ -30,11 +30,19 @@ import {
   CAMERA_PERMISSION_STATES,
   SCAN_RESULT_STATES,
   DEMO_SCANNER_EVENTS,
-  evaluateGeofenceStatus,
   parseScannedQrPayload,
   buildAttendanceScanPayload,
   classifyAttendanceScanError,
 } from '../../utils/qrScanner';
+import {
+  GEOLOCATION_STATES,
+  STRICT_ACCURACY_LIMIT_METERS,
+  VENUE_GEOFENCE_RADIUS_METERS,
+  OUT_OF_RANGE_TOAST_MESSAGE,
+  validateGpsCapture,
+} from '../../utils/geolocation';
+import { useGeolocation } from '../../hooks/useGeolocation';
+import Toast from '../../components/ui/Toast';
 
 export const StudentQrScannerPage = () => {
   const { eventId: routeEventId } = useParams();
@@ -53,12 +61,11 @@ export const StudentQrScannerPage = () => {
   const [facingMode, setFacingMode] = useState('environment');
   const [torchSupported, setTorchSupported] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
-  const [gpsFix, setGpsFix] = useState(null);
-  const [gpsError, setGpsError] = useState(null);
 
   // Scan / Verification States
   const [scanState, setScanState] = useState(SCAN_RESULT_STATES.IDLE);
   const [scanOutcome, setScanOutcome] = useState(null);
+  const [scanToastAlert, setScanToastAlert] = useState(null);
   const [showManualPin, setShowManualPin] = useState(false);
   const [manualPin, setManualPin] = useState('');
 
@@ -67,7 +74,6 @@ export const StudentQrScannerPage = () => {
   const fileInputRef = useRef(null);
   const streamRef = useRef(null);
   const rafRef = useRef(null);
-  const geoWatchIdRef = useRef(null);
   const lastFrameDecodeMsRef = useRef(0);
   const isSubmittingRef = useRef(false);
 
@@ -111,11 +117,34 @@ export const StudentQrScannerPage = () => {
     [events, selectedEventId]
   );
 
-  // Live geofence telemetry evaluation
-  const geofenceStatus = useMemo(
-    () => evaluateGeofenceStatus(gpsFix, activeEvent?.location?.coordinates),
-    [gpsFix, activeEvent]
-  );
+  const targetCoordinates = activeEvent?.location?.coordinates || null;
+
+  // HTML5 Geolocation hook with strict <20m accuracy validation & 50m venue geofence
+  const {
+    position: gpsFix,
+    accuracy: gpsAccuracy,
+    accuracyLabel: gpsAccuracyLabel,
+    distanceMeters: gpsDistanceMeters,
+    status: gpsStatus,
+    isAccuracyValid,
+    validation: gpsValidation,
+    error: gpsError,
+    toastAlert: gpsToastAlert,
+    isLocating: gpsLocating,
+    startWatching: startGpsTracking,
+    stopWatching: stopGpsWatch,
+    simulatePosition,
+    clearToast: clearGpsToast,
+  } = useGeolocation({
+    targetCoordinates,
+    maxDistance: VENUE_GEOFENCE_RADIUS_METERS,
+    maxAccuracy: STRICT_ACCURACY_LIMIT_METERS,
+    strictLessThan: true,
+    enableHighAccuracy: true,
+    maximumAge: 4000,
+    timeout: 10000,
+    autoStart: false,
+  });
 
   // ── 2. Camera & GPS Teardown Helper ────────────────────────────────────────
   const stopCameraStream = useCallback(() => {
@@ -131,49 +160,12 @@ export const StudentQrScannerPage = () => {
     setTorchSupported(false);
   }, []);
 
-  const stopGpsWatch = useCallback(() => {
-    if (geoWatchIdRef.current !== null && navigator?.geolocation) {
-      navigator.geolocation.clearWatch(geoWatchIdRef.current);
-      geoWatchIdRef.current = null;
-    }
-  }, []);
-
   useEffect(() => {
     return () => {
       stopCameraStream();
       stopGpsWatch();
     };
   }, [stopCameraStream, stopGpsWatch]);
-
-  // ── 3. Start High-Accuracy GPS Watch ───────────────────────────────────────
-  const startGpsTracking = useCallback(() => {
-    if (!navigator?.geolocation) {
-      setGpsError('Geolocation is unsupported in this browser.');
-      return;
-    }
-
-    stopGpsWatch();
-    setGpsError(null);
-
-    const watchId = navigator.geolocation.watchPosition(
-      (position) => {
-        setGpsFix({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: position.coords.accuracy,
-          timestamp: position.timestamp,
-        });
-        setGpsError(null);
-      },
-      (err) => {
-        setGpsError(
-          err?.message || 'Unable to acquire high-accuracy GPS signal. Enable Location access.'
-        );
-      },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
-    );
-    geoWatchIdRef.current = watchId;
-  }, [stopGpsWatch]);
 
   // ── 4. Submit Decoded Token + GPS Fix to Backend ───────────────────────────
   const submitAttendanceVerification = useCallback(
@@ -193,6 +185,7 @@ export const StudentQrScannerPage = () => {
 
       isSubmittingRef.current = true;
       setScanState(SCAN_RESULT_STATES.PROCESSING);
+      setScanToastAlert(null);
 
       try {
         navigator.vibrate?.(60);
@@ -212,7 +205,20 @@ export const StudentQrScannerPage = () => {
             throw {
               code: 'LOCATION_REQUIRED',
               message:
-                'High-accuracy GPS fix is still acquiring. Wait for green GPS lock and scan again.',
+                'High-accuracy GPS fix is still acquiring. Wait for green GPS lock (<20m) and scan again.',
+            };
+          }
+
+          if (!gpsValidation.valid) {
+            if (gpsValidation.toast) {
+              setScanToastAlert(gpsValidation.toast);
+            }
+            throw {
+              code:
+                gpsValidation.state === GEOLOCATION_STATES.OUT_OF_RANGE
+                  ? 'GEOFENCE_VIOLATION'
+                  : 'GPS_ACCURACY_TOO_LOW',
+              message: gpsValidation.message,
             };
           }
 
@@ -230,7 +236,7 @@ export const StudentQrScannerPage = () => {
             mode,
             token: parsed.token,
             timestamp: new Date().toLocaleTimeString(),
-            distanceMeters: geofenceStatus.distanceMeters ?? 12,
+            distanceMeters: gpsDistanceMeters ?? 12,
             accuracy: Math.round(gpsFix.accuracy || 10),
             verifiedHours: res?.data?.verifiedHours || activeEvent?.hoursAwarded || 4,
             message: res?.message || 'Verified successfully!',
@@ -239,18 +245,22 @@ export const StudentQrScannerPage = () => {
           return;
         }
 
-        // Demo / Offline simulation honoring local geofence validation rules!
+        // Demo / Offline simulation honoring strict <20m GPS accuracy & 50m geofence validation
         await new Promise((resolve) => setTimeout(resolve, 650));
 
-        const localCheck = evaluateGeofenceStatus(
-          activeGps,
-          activeEvent?.location?.coordinates
-        );
+        const localCheck = validateGpsCapture(activeGps, activeEvent?.location?.coordinates, {
+          maxDistance: VENUE_GEOFENCE_RADIUS_METERS,
+          maxAccuracy: STRICT_ACCURACY_LIMIT_METERS,
+          strictLessThan: true,
+        });
 
-        if (!localCheck.ready && gpsFix) {
+        if (!localCheck.valid && gpsFix) {
+          if (localCheck.toast) {
+            setScanToastAlert(localCheck.toast);
+          }
           throw {
             code:
-              localCheck.state === 'out_of_range'
+              localCheck.state === GEOLOCATION_STATES.OUT_OF_RANGE
                 ? 'GEOFENCE_VIOLATION'
                 : 'GPS_ACCURACY_TOO_LOW',
             message: localCheck.message,
@@ -267,18 +277,34 @@ export const StudentQrScannerPage = () => {
           message:
             mode === 'check-out'
               ? `Checked out — ${activeEvent?.hoursAwarded || 4.0} hours pending university approval`
-              : 'Checked in successfully via rotating TOTP + 50m GPS lock (Demo)',
+              : 'Checked in successfully via rotating TOTP + <20m GPS lock (Demo)',
         });
         setScanState(SCAN_RESULT_STATES.SUCCESS);
       } catch (err) {
         const classified = classifyAttendanceScanError(err);
+        if (err?.code === 'GEOFENCE_VIOLATION') {
+          setScanToastAlert({
+            id: 'scan-geofence-error',
+            type: 'error',
+            title: OUT_OF_RANGE_TOAST_MESSAGE,
+            message: classified.detail || `${OUT_OF_RANGE_TOAST_MESSAGE} (within 50m geofence).`,
+          });
+        }
         setScanOutcome(classified);
         setScanState(SCAN_RESULT_STATES.ERROR);
       } finally {
         isSubmittingRef.current = false;
       }
     },
-    [gpsFix, activeEvent, usingDemoData, selectedEventId, mode, geofenceStatus.distanceMeters]
+    [
+      gpsFix,
+      gpsValidation,
+      gpsDistanceMeters,
+      activeEvent,
+      usingDemoData,
+      selectedEventId,
+      mode,
+    ]
   );
 
   // Keep latest callback ref for requestAnimationFrame loop
@@ -455,26 +481,54 @@ export const StudentQrScannerPage = () => {
     e.target.value = '';
   };
 
-  // Demo-only helper so laptop reviewers can verify in-range vs out-of-range animations cleanly
+  // Demo-only helpers so reviewers can verify <20m GPS lock vs >50m "Move closer to venue" toast
   const handleSimulateVenueGps = () => {
     const [lng, lat] = activeEvent?.location?.coordinates || [73.0479, 33.6844];
-    setGpsFix({
+    setScanToastAlert(null);
+    simulatePosition({
       latitude: lat,
       longitude: lng,
       accuracy: 8,
       timestamp: Date.now(),
     });
-    setGpsError(null);
+  };
+
+  const handleSimulateOutOfRangeGps = () => {
+    const [lng, lat] = activeEvent?.location?.coordinates || [73.0479, 33.6844];
+    setScanToastAlert(null);
+    simulatePosition({
+      latitude: lat + 0.0011,
+      longitude: lng,
+      accuracy: 11,
+      timestamp: Date.now(),
+    });
   };
 
   const handleResetScan = () => {
     setScanState(SCAN_RESULT_STATES.IDLE);
     setScanOutcome(null);
+    setScanToastAlert(null);
     setManualPin('');
+  };
+
+  const activeToast = scanToastAlert || gpsToastAlert;
+  const handleDismissToast = () => {
+    setScanToastAlert(null);
+    clearGpsToast();
   };
 
   return (
     <div className="max-w-lg mx-auto space-y-5 pb-12">
+      {/* Floating Error / Accuracy Toast Banner (VT-FE-15) */}
+      {activeToast && (
+        <div className="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none">
+          <Toast
+            toast={activeToast}
+            onClose={handleDismissToast}
+            autoHideMs={activeToast.type === 'error' ? 7000 : 5000}
+          />
+        </div>
+      )}
       {/* Offscreen Canvas for jsQR Image Processing */}
       <canvas ref={canvasRef} className="hidden" />
       <input
@@ -563,13 +617,15 @@ export const StudentQrScannerPage = () => {
           </button>
         </div>
 
-        {/* Live GPS Geofence Pre-Check Strip */}
+        {/* Live GPS Accuracy (<20m) & Venue Geofence Pre-Check Strip */}
         <div
           className={cn(
             'px-3.5 py-2.5 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2',
-            geofenceStatus.ready
+            gpsValidation.valid
               ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : geofenceStatus.state === 'out_of_range' || geofenceStatus.state === 'low_accuracy'
+              : gpsStatus === GEOLOCATION_STATES.OUT_OF_RANGE || gpsStatus === GEOLOCATION_STATES.ERROR
+              ? 'bg-red-50 border-red-200 text-red-900'
+              : gpsStatus === GEOLOCATION_STATES.LOW_ACCURACY
               ? 'bg-amber-50 border-amber-200 text-amber-900'
               : 'bg-surface-50 border-surface-200 text-surface-600'
           )}
@@ -577,7 +633,7 @@ export const StudentQrScannerPage = () => {
           <div className="flex items-center gap-2 min-w-0">
             <MapPin className="w-4 h-4 shrink-0" />
             <span className="font-semibold truncate">
-              {gpsError || geofenceStatus.message}
+              {gpsError || gpsValidation.message}
             </span>
           </div>
 
@@ -585,11 +641,12 @@ export const StudentQrScannerPage = () => {
             <button
               type="button"
               onClick={startGpsTracking}
-              className="text-[11px] font-bold underline hover:opacity-80"
+              className="text-[11px] font-bold underline hover:opacity-80 inline-flex items-center gap-1"
             >
-              Refresh GPS
+              {gpsLocating && <Loader2 className="w-3 h-3 animate-spin" />}
+              <span>{gpsLocating ? 'Locking...' : 'Refresh GPS'}</span>
             </button>
-            {usingDemoData && !geofenceStatus.ready && (
+            {usingDemoData && !gpsValidation.valid && (
               <button
                 type="button"
                 onClick={handleSimulateVenueGps}
@@ -598,6 +655,63 @@ export const StudentQrScannerPage = () => {
                 Lock Demo GPS
               </button>
             )}
+            {usingDemoData && (
+              <button
+                type="button"
+                onClick={handleSimulateOutOfRangeGps}
+                className="px-2 py-0.5 rounded-lg bg-red-600/90 text-white text-[10px] font-bold hover:bg-red-700"
+              >
+                Test &gt;50m
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* GPS Signal Accuracy Verification Bar (<20m strict rule) */}
+        <div className="grid grid-cols-3 gap-2 pt-0.5 text-[11px]">
+          <div className="rounded-xl bg-surface-50 border border-surface-200/80 px-2.5 py-2">
+            <p className="text-[10px] uppercase tracking-wider font-bold text-surface-400">
+              GPS Accuracy
+            </p>
+            <p
+              className={cn(
+                'font-extrabold mt-0.5',
+                gpsAccuracy === null
+                  ? 'text-surface-500'
+                  : isAccuracyValid
+                  ? 'text-emerald-700'
+                  : 'text-amber-700'
+              )}
+            >
+              {gpsAccuracy !== null ? `±${gpsAccuracy}m (<${STRICT_ACCURACY_LIMIT_METERS}m)` : 'Pending'}
+            </p>
+          </div>
+          <div className="rounded-xl bg-surface-50 border border-surface-200/80 px-2.5 py-2">
+            <p className="text-[10px] uppercase tracking-wider font-bold text-surface-400">
+              Venue Distance
+            </p>
+            <p
+              className={cn(
+                'font-extrabold mt-0.5',
+                gpsDistanceMeters === null
+                  ? 'text-surface-500'
+                  : gpsValidation.valid
+                  ? 'text-emerald-700'
+                  : 'text-red-700'
+              )}
+            >
+              {gpsDistanceMeters !== null
+                ? `${Math.round(gpsDistanceMeters)}m / ${VENUE_GEOFENCE_RADIUS_METERS}m`
+                : '—'}
+            </p>
+          </div>
+          <div className="rounded-xl bg-surface-50 border border-surface-200/80 px-2.5 py-2">
+            <p className="text-[10px] uppercase tracking-wider font-bold text-surface-400">
+              Signal Tier
+            </p>
+            <p className="font-extrabold text-surface-800 mt-0.5 truncate">
+              {gpsAccuracyLabel}
+            </p>
           </div>
         </div>
       </Card>
@@ -967,7 +1081,7 @@ export const StudentQrScannerPage = () => {
       <div className="flex items-center justify-center gap-2 text-[11px] text-surface-400 font-medium">
         <ShieldCheck className="w-4 h-4 text-brand-500 shrink-0" />
         <span>
-          Protected by 30s dynamic TOTP + 50m Haversine GPS anti-spoofing (≤ 20m fix).
+          Protected by 30s dynamic TOTP + 50m Haversine GPS anti-spoofing (&lt; 20m fix).
         </span>
       </div>
     </div>

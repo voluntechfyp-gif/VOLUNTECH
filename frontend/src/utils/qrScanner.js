@@ -4,8 +4,16 @@
  * GPS accuracy anti-spoofing feedback, and backend error classification.
  */
 
+import {
+  calculateHaversineDistanceMeters,
+  validateGpsCapture,
+  GEOLOCATION_STATES,
+  OUT_OF_RANGE_TOAST_MESSAGE,
+} from './geolocation.js';
+
 export const MAX_GEOFENCE_METERS = 50;
 export const MAX_GPS_ACCURACY_METERS = 20;
+export { calculateHaversineDistanceMeters };
 
 export const CAMERA_PERMISSION_STATES = {
   PROMPT: 'prompt',
@@ -23,27 +31,6 @@ export const SCAN_RESULT_STATES = {
 };
 
 /**
- * Great-circle Haversine distance in meters between two lat/lng points
- * Matches backend/src/utils/haversine.js
- */
-export function calculateHaversineDistanceMeters(lat1, lon1, lat2, lon2) {
-  const R = 6371e3;
-  const toRad = (deg) => (deg * Math.PI) / 180;
-
-  const phi1 = toRad(lat1);
-  const phi2 = toRad(lat2);
-  const deltaPhi = toRad(lat2 - lat1);
-  const deltaLambda = toRad(lon2 - lon1);
-
-  const a =
-    Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
-    Math.cos(phi1) * Math.cos(phi2) * Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
-
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return Number((R * c).toFixed(2));
-}
-
-/**
  * Evaluates current GPS fix against event coordinates (50m geofence, <=20m accuracy)
  */
 export function evaluateGeofenceStatus(
@@ -52,63 +39,58 @@ export function evaluateGeofenceStatus(
   maxDistance = MAX_GEOFENCE_METERS,
   maxAccuracy = MAX_GPS_ACCURACY_METERS
 ) {
-  if (!gpsFix || !Number.isFinite(gpsFix.latitude) || !Number.isFinite(gpsFix.longitude)) {
+  const result = validateGpsCapture(gpsFix, eventCoordinates, {
+    maxDistance,
+    maxAccuracy,
+    strictLessThan: false,
+  });
+
+  if (result.state === GEOLOCATION_STATES.LOCATING) {
     return {
       ready: false,
       state: 'locating',
       distanceMeters: null,
       accuracy: null,
-      message: 'Acquiring high-accuracy GPS fix...',
+      message: result.message,
     };
   }
 
-  const accuracy = Number.isFinite(gpsFix.accuracy) ? Math.round(gpsFix.accuracy) : null;
-  if (accuracy === null || accuracy < 0 || accuracy > maxAccuracy) {
+  if (result.state === GEOLOCATION_STATES.LOW_ACCURACY) {
     return {
       ready: false,
       state: 'low_accuracy',
       distanceMeters: null,
-      accuracy,
-      message: `Weak GPS accuracy (±${accuracy ?? '?'}m). Requires ≤ ${maxAccuracy}m outdoors.`,
+      accuracy: result.accuracy,
+      message: result.message,
     };
   }
 
-  if (Array.isArray(eventCoordinates) && eventCoordinates.length === 2) {
-    const [eventLng, eventLat] = eventCoordinates.map(Number);
-    if (Number.isFinite(eventLat) && Number.isFinite(eventLng)) {
-      const distanceMeters = calculateHaversineDistanceMeters(
-        gpsFix.latitude,
-        gpsFix.longitude,
-        eventLat,
-        eventLng
-      );
+  if (result.state === GEOLOCATION_STATES.OUT_OF_RANGE) {
+    return {
+      ready: false,
+      state: 'out_of_range',
+      distanceMeters: result.distanceMeters,
+      accuracy: result.accuracy,
+      message: `${OUT_OF_RANGE_TOAST_MESSAGE} — you are ${Math.round(result.distanceMeters)}m from venue pin (max ${maxDistance}m).`,
+    };
+  }
 
-      if (distanceMeters > maxDistance) {
-        return {
-          ready: false,
-          state: 'out_of_range',
-          distanceMeters,
-          accuracy,
-          message: `You are ${Math.round(distanceMeters)}m from venue pin (max ${maxDistance}m).`,
-        };
-      }
-
-      return {
-        ready: true,
-        state: 'in_range',
-        distanceMeters,
-        accuracy,
-        message: `GPS Locked • ${Math.round(distanceMeters)}m from venue (±${accuracy}m)`,
-      };
-    }
+  if (result.distanceMeters !== null) {
+    return {
+      ready: true,
+      state: 'in_range',
+      distanceMeters: result.distanceMeters,
+      accuracy: result.accuracy,
+      message: `GPS Locked • ${Math.round(result.distanceMeters)}m from venue (±${result.accuracy}m)`,
+    };
   }
 
   return {
     ready: true,
     state: 'gps_locked',
     distanceMeters: null,
-    accuracy,
-    message: `GPS Accuracy Strong (±${accuracy}m)`,
+    accuracy: result.accuracy,
+    message: `GPS Accuracy Strong (±${result.accuracy}m)`,
   };
 }
 
@@ -197,7 +179,7 @@ export function classifyAttendanceScanError(err = {}) {
     return {
       title: 'Outside 50m Venue Geofence',
       detail: msg,
-      hint: 'Walk closer to the NGO check-in station',
+      hint: `${OUT_OF_RANGE_TOAST_MESSAGE} and stay within ${MAX_GEOFENCE_METERS}m of check-in`,
     };
   }
 
