@@ -178,19 +178,37 @@ export const DEMO_ROSTER_OVERRIDES = [
   {
     _id: 'stu-1',
     name: 'Michael Chen',
+    email: 'michael.chen@nust.edu.pk',
     code: 'VOL-892',
     status: 'PENDING',
   },
   {
     _id: 'stu-2',
     name: 'Emma Davis',
+    email: 'emma.davis@lums.edu.pk',
     code: 'VOL-441',
     status: 'PRESENT',
   },
   {
     _id: 'stu-3',
     name: 'Bilal Raza',
+    email: 'bilal.raza@uaf.edu.pk',
     code: 'VOL-319',
     status: 'PENDING',
+  },
+  {
+    _id: 'stu-4',
+    name: 'Ayesha Khan',
+    email: 'ayesha.khan@comsats.edu.pk',
+    code: 'VOL-514',
+    status: 'PENDING',
+  },
+  {
+    _id: 'stu-5',
+    name: 'Zainab Tariq',
+    email: 'zainab.tariq@fast.edu.pk',
+    code: 'VOL-628',
+    status: 'COMPLETED',
+    verifiedHours: 4,
   },
 ];

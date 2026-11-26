@@ -28,9 +28,19 @@ import {
   LogIn,
   LogOut,
   Users,
+  UserCheck,
+  Mail,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { DEMO_NGO_MANAGED_EVENTS } from '../../utils/rsvpManagement';
+import ManualAttendanceOverrideModal from '../../components/ngo/ManualAttendanceOverrideModal';
+import {
+  OVERRIDE_ACTIONS,
+  ATTENDEE_STATUSES,
+  normalizeAttendeeRecord,
+  filterAttendeesByQuery,
+  applyManualOverrideMetricsDelta,
+} from '../../utils/manualOverride';
 import {
   TOTP_PERIOD_SECONDS,
   DEMO_QR_RECENT_ACTIVITY,
@@ -72,10 +82,17 @@ export const NgoQrAttendancePage = () => {
   });
   const [recentActivity, setRecentActivity] = useState(DEMO_QR_RECENT_ACTIVITY);
 
-  // Manual Override Quick List
-  const [overrideRoster, setOverrideRoster] = useState(DEMO_ROSTER_OVERRIDES);
+  // Manual Override Quick List & Modal State
+  const [overrideRoster, setOverrideRoster] = useState(() =>
+    DEMO_ROSTER_OVERRIDES.map(normalizeAttendeeRecord)
+  );
   const [rosterSearch, setRosterSearch] = useState('');
-  const [overridingId, setOverridingId] = useState(null);
+  const [rosterRefreshing, setRosterRefreshing] = useState(false);
+  const [overrideModalState, setOverrideModalState] = useState({
+    open: false,
+    initialSelectedId: null,
+    key: 0,
+  });
   const [toast, setToast] = useState(null);
 
   const projectorContainerRef = useRef(null);
@@ -231,18 +248,11 @@ export const NgoQrAttendancePage = () => {
 
       try {
         const rosterRes = await rsvpApi.getApplicants(selectedEventId, { status: 'Accepted' });
-        if (active && rosterRes?.success && Array.isArray(rosterRes.data) && rosterRes.data.length > 0) {
-          setOverrideRoster(
-            rosterRes.data.map((rsvp) => ({
-              _id: rsvp.studentId?._id || rsvp.studentId,
-              name: rsvp.studentId?.name || 'Approved Volunteer',
-              code: `VOL-${String(rsvp._id).slice(-3).toUpperCase()}`,
-              status: 'PENDING',
-            }))
-          );
+        if (active && rosterRes?.success && Array.isArray(rosterRes.data)) {
+          setOverrideRoster(rosterRes.data.map(normalizeAttendeeRecord));
         }
       } catch {
-        // Retain demo quick roster
+        // Retain fallback quick roster if offline
       }
     };
 
@@ -252,11 +262,50 @@ export const NgoQrAttendancePage = () => {
     };
   }, [selectedEventId, usingDemoData]);
 
+  const handleRefreshRoster = useCallback(async () => {
+    if (!selectedEventId || usingDemoData || String(selectedEventId).startsWith('demo-')) {
+      return;
+    }
+    setRosterRefreshing(true);
+    try {
+      const rosterRes = await rsvpApi.getApplicants(selectedEventId, { status: 'Accepted' });
+      if (rosterRes?.success && Array.isArray(rosterRes.data)) {
+        setOverrideRoster(rosterRes.data.map(normalizeAttendeeRecord));
+      }
+    } catch {
+      setToast({
+        type: 'error',
+        message: 'Could not refresh accepted volunteer roster.',
+      });
+    } finally {
+      setRosterRefreshing(false);
+    }
+  }, [selectedEventId, usingDemoData]);
+
   const handleQrLiveUpdate = useCallback(
     (payload) => {
       if (String(payload?.eventId) !== String(selectedEventId)) return;
 
       setRecentActivity((prev) => mergeLiveActivityEvent(prev, payload));
+
+      if (payload?.studentId) {
+        const act = String(payload.action || '').toLowerCase();
+        const nextStatus =
+          act.includes('out') || act.includes('complete')
+            ? ATTENDEE_STATUSES.COMPLETED
+            : ATTENDEE_STATUSES.PRESENT;
+        setOverrideRoster((prev) =>
+          prev.map((item) =>
+            String(item.studentId || item._id) === String(payload.studentId)
+              ? {
+                  ...item,
+                  status: nextStatus,
+                  method: act.includes('manual') ? 'manual_override' : item.method || 'qr_totp',
+                }
+              : item
+          )
+        );
+      }
 
       attendanceApi
         .getLiveCount(selectedEventId)
@@ -304,46 +353,67 @@ export const NgoQrAttendancePage = () => {
     }
   };
 
-  // Manual Override quick action inside QR screen
-  const handleQuickMarkPresent = async (volunteer) => {
-    setOverridingId(volunteer._id);
-    setToast(null);
-    try {
-      if (!usingDemoData && !String(selectedEventId).startsWith('demo-')) {
-        await attendanceApi.manualOverride(selectedEventId, {
-          studentId: volunteer._id,
-          action: 'check-in',
-          reason: 'Quick manual override from QR Attendance Station',
-        });
-      }
+  const openOverrideModal = (volunteer = null) => {
+    setOverrideModalState((prev) => ({
+      open: true,
+      initialSelectedId: volunteer ? volunteer.studentId || volunteer._id : null,
+      key: prev.key + 1,
+    }));
+  };
 
-      setOverrideRoster((prev) =>
-        prev.map((v) => (v._id === volunteer._id ? { ...v, status: 'PRESENT' } : v))
-      );
-      setLiveStats((prev) => ({
-        ...prev,
-        totalCheckedIn: prev.totalCheckedIn + 1,
-        currentlyPresent: prev.currentlyPresent + 1,
-        manualOverrides: prev.manualOverrides + 1,
-      }));
-      setRecentActivity((prev) =>
-        mergeLiveActivityEvent(prev, {
-          studentName: volunteer.name,
-          action: 'manual-override-check-in',
-        })
-      );
-      setToast({
-        type: 'success',
-        message: `${volunteer.name} marked present (Audit logged as manual_override).`,
-      });
-    } catch (err) {
-      setToast({
-        type: 'error',
-        message: err?.message || `Unable to override attendance for ${volunteer.name}.`,
-      });
-    } finally {
-      setOverridingId(null);
+  const closeOverrideModal = () => {
+    setOverrideModalState((prev) => ({ ...prev, open: false }));
+  };
+
+  // Audit-logged Manual Override handler used by ManualAttendanceOverrideModal
+  const handleApplyManualOverride = async (payload, volunteer) => {
+    if (!usingDemoData && !String(selectedEventId).startsWith('demo-')) {
+      await attendanceApi.manualOverride(selectedEventId, payload);
     }
+
+    const nextStatus =
+      payload.action === OVERRIDE_ACTIONS.CHECK_IN
+        ? ATTENDEE_STATUSES.PRESENT
+        : ATTENDEE_STATUSES.COMPLETED;
+
+    const existing = overrideRoster.find(
+      (item) => String(item.studentId || item._id) === String(payload.studentId)
+    );
+    const prevStatus = existing?.status || ATTENDEE_STATUSES.PENDING;
+    const wasManual = existing?.method === 'manual_override';
+
+    setOverrideRoster((prev) =>
+      prev.map((v) =>
+        String(v.studentId || v._id) === String(payload.studentId)
+          ? {
+              ...v,
+              status: nextStatus,
+              method: 'manual_override',
+              verifiedHours: payload.verifiedHours ?? v.verifiedHours,
+            }
+          : v
+      )
+    );
+
+    setLiveStats((prev) =>
+      applyManualOverrideMetricsDelta(prev, prevStatus, payload.action, wasManual)
+    );
+
+    const displayName = volunteer?.name || existing?.name || 'Approved Volunteer';
+    setRecentActivity((prev) =>
+      mergeLiveActivityEvent(prev, {
+        studentId: payload.studentId,
+        studentName: displayName,
+        action: `manual-override-${payload.action}`,
+      })
+    );
+
+    setToast({
+      type: 'success',
+      message: `${displayName} marked ${
+        nextStatus === ATTENDEE_STATUSES.PRESENT ? 'Present' : 'Completed'
+      } (Audit logged as manual_override).`,
+    });
   };
 
   // Export live session snapshot CSV
@@ -380,13 +450,10 @@ export const NgoQrAttendancePage = () => {
     [liveStats, activeEvent]
   );
 
-  const filteredRoster = useMemo(() => {
-    const q = rosterSearch.trim().toLowerCase();
-    if (!q) return overrideRoster;
-    return overrideRoster.filter(
-      (v) => v.name.toLowerCase().includes(q) || v.code.toLowerCase().includes(q)
-    );
-  }, [overrideRoster, rosterSearch]);
+  const filteredRoster = useMemo(
+    () => filterAttendeesByQuery(overrideRoster, rosterSearch),
+    [overrideRoster, rosterSearch]
+  );
 
   const formattedCode = formatTotpCodeDisplay(totpToken);
   const isExpiringSoon = secondsLeft <= 5;
@@ -433,6 +500,15 @@ export const NgoQrAttendancePage = () => {
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openOverrideModal(null)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-surface-200 hover:bg-surface-50 text-xs font-bold text-surface-700 shadow-2xs transition-colors"
+          >
+            <UserCheck className="w-3.5 h-3.5 text-brand-600" />
+            <span>Manual Override</span>
           </button>
 
           <button
@@ -734,13 +810,23 @@ export const NgoQrAttendancePage = () => {
 
           {/* Bottom 2-Card Grid: Quick Manual Override + Session Analytics */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Manual Override Quick Table */}
+            {/* Manual Override Quick Lookup & Modal Trigger */}
             <Card className="p-5 shadow-card space-y-3.5">
-              <div>
-                <h3 className="text-sm font-extrabold text-surface-900">Manual Override</h3>
-                <p className="text-xs text-surface-500 mt-0.5">
-                  Quickly verify volunteers unable to scan digital QR codes.
-                </p>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-extrabold text-surface-900">Manual Override</h3>
+                  <p className="text-xs text-surface-500 mt-0.5">
+                    Lookup accepted volunteers by name or email to mark present.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openOverrideModal(null)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-[11px] font-bold transition-colors shrink-0"
+                >
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>Open Modal</span>
+                </button>
               </div>
 
               <div className="relative">
@@ -750,44 +836,84 @@ export const NgoQrAttendancePage = () => {
                   value={rosterSearch}
                   onChange={(e) => setRosterSearch(e.target.value)}
                   placeholder="Search by name, ID, or email..."
+                  aria-label="Quick search attendee by name or email"
                   className="w-full text-xs bg-surface-50 border border-surface-200 rounded-xl pl-8 pr-3 py-2 text-surface-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
 
               <div className="divide-y divide-surface-100 text-xs">
-                {filteredRoster.slice(0, 4).map((vol) => (
-                  <div key={vol._id} className="py-2.5 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0">
-                        {vol.name.charAt(0)}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-bold text-surface-900 truncate">{vol.name}</p>
-                        <p className="text-[10px] text-surface-400">ID: {vol.code}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Badge
-                        variant={vol.status === 'PRESENT' ? 'success' : 'neutral'}
-                        size="sm"
-                      >
-                        {vol.status}
-                      </Badge>
-                      {vol.status !== 'PRESENT' && (
-                        <button
-                          type="button"
-                          disabled={overridingId === vol._id}
-                          onClick={() => handleQuickMarkPresent(vol)}
-                          className="px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-[11px] font-bold transition-colors disabled:opacity-50"
-                        >
-                          {overridingId === vol._id ? 'Saving...' : 'Mark Present'}
-                        </button>
-                      )}
-                    </div>
+                {filteredRoster.length === 0 ? (
+                  <div className="py-6 text-center space-y-2">
+                    <p className="text-surface-500 font-medium">
+                      No matching attendees in quick view.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => openOverrideModal(null)}
+                      className="text-[11px] font-bold text-brand-600 hover:underline"
+                    >
+                      Open full Manual Override lookup
+                    </button>
                   </div>
-                ))}
+                ) : (
+                  filteredRoster.slice(0, 4).map((vol) => (
+                    <div key={vol._id} className="py-2.5 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0">
+                          {vol.name.charAt(0)}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-surface-900 truncate">{vol.name}</p>
+                          <p className="text-[10px] text-surface-400 truncate flex items-center gap-1">
+                            {vol.email ? (
+                              <>
+                                <Mail className="w-2.5 h-2.5 shrink-0" />
+                                <span className="truncate">{vol.email}</span>
+                              </>
+                            ) : (
+                              <span>ID: {vol.code}</span>
+                            )}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Badge
+                          variant={
+                            vol.status === ATTENDEE_STATUSES.PRESENT
+                              ? 'success'
+                              : vol.status === ATTENDEE_STATUSES.COMPLETED
+                              ? 'info'
+                              : 'neutral'
+                          }
+                          size="sm"
+                        >
+                          {vol.status}
+                        </Badge>
+                        {vol.status === ATTENDEE_STATUSES.PENDING && (
+                          <button
+                            type="button"
+                            onClick={() => openOverrideModal(vol)}
+                            className="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold transition-colors"
+                          >
+                            Mark Present
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
+
+              {filteredRoster.length > 4 && (
+                <button
+                  type="button"
+                  onClick={() => openOverrideModal(null)}
+                  className="w-full py-2 rounded-xl bg-surface-50 hover:bg-surface-100 border border-surface-200/80 text-[11px] font-bold text-brand-700 transition-colors"
+                >
+                  View all {filteredRoster.length} attendees in Override Modal
+                </button>
+              )}
             </Card>
 
             {/* Session Analytics Card */}
@@ -922,6 +1048,21 @@ export const NgoQrAttendancePage = () => {
           </Card>
         </aside>
       </div>
+
+      {/* NGO Manual Attendance Override Modal (VT-FE-16) */}
+      {overrideModalState.open && (
+        <ManualAttendanceOverrideModal
+          key={overrideModalState.key}
+          onClose={closeOverrideModal}
+          event={activeEvent}
+          roster={overrideRoster}
+          initialSearch={rosterSearch}
+          initialSelectedId={overrideModalState.initialSelectedId}
+          onSubmitOverride={handleApplyManualOverride}
+          onRefreshRoster={!usingDemoData ? handleRefreshRoster : undefined}
+          rosterRefreshing={rosterRefreshing}
+        />
+      )}
     </div>
   );
 };
