@@ -43,6 +43,11 @@ const PublicVerifyTranscriptPage = lazy(() =>
     default: m.PublicVerifyTranscriptPage,
   }))
 );
+const NotificationsPage = lazy(() =>
+  import('../pages/common/NotificationsPage').then((m) => ({
+    default: m.NotificationsPage,
+  }))
+);
 
 // Student Pages
 const StudentDashboardPage = lazy(() =>
@@ -184,6 +189,7 @@ export const AppRoutes = () => {
           <Route path="profile" element={<StudentProfilePage />} />
           <Route path="settings" element={<Navigate to="/student/profile" replace />} />
           <Route path="achievements" element={<StudentAchievementsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
         </Route>
 
         {/* Protected NGO Portal Routes */}
@@ -219,6 +225,7 @@ export const AppRoutes = () => {
           <Route path="broadcasts" element={<NgoBroadcastPage />} />
           <Route path="analytics" element={<NgoAnalyticsPage />} />
           <Route path="settings" element={<NgoSettingsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
         </Route>
 
         {/* Protected University / System Admin Portal Routes */}
@@ -255,6 +262,7 @@ export const AppRoutes = () => {
           <Route path="disputes" element={<AdminDisputesPage />} />
           <Route path="taxonomy" element={<AdminTaxonomyPage />} />
           <Route path="analytics" element={<AdminAnalyticsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
         </Route>
 
         {/* Public Transcript Verification Portal Routes (VT-FE-20) */}
