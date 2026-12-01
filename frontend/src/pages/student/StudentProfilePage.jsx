@@ -921,7 +921,7 @@ export const StudentProfilePage = () => {
       {/* ========================================================= */}
       {/* BOTTOM STICKY ACTION BAR                                  */}
       {/* ========================================================= */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/90 backdrop-blur-md border-t border-surface-200/80 px-6 py-3.5 shadow-lg flex items-center justify-end gap-3 lg:pl-72">
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/90 backdrop-blur-md border-t border-surface-200/80 px-4 sm:px-6 pt-3.5 pb-safe shadow-lg flex items-center justify-end gap-3 lg:pl-72">
         <Button
           type="button"
           variant="outline"

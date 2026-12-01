@@ -317,7 +317,7 @@ export const NgoApplicantsPage = () => {
         </div>
 
         {/* Select Active Event */}
-        <div className="relative min-w-[240px]">
+        <div className="relative w-full sm:w-auto sm:min-w-[240px]">
           <select
             aria-label="Select event"
             disabled={loadingEvents}
@@ -534,7 +534,7 @@ export const NgoApplicantsPage = () => {
                   >
                     <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                       {/* Left: Checkbox + Avatar + Name + Status */}
-                      <div className="flex items-start gap-3.5 min-w-[200px]">
+                      <div className="flex items-start gap-3.5 min-w-0 sm:min-w-[200px]">
                         <input
                           type="checkbox"
                           disabled={applicant.status !== 'Pending'}
@@ -566,7 +566,7 @@ export const NgoApplicantsPage = () => {
                       </div>
 
                       {/* Middle: University + AI Skill Match Bar */}
-                      <div className="flex-1 space-y-2 min-w-[220px]">
+                      <div className="flex-1 space-y-2 min-w-0 sm:min-w-[220px]">
                         <div className="text-xs">
                           <p className="font-bold text-surface-800 flex items-center gap-1.5">
                             <GraduationCap className="w-3.5 h-3.5 text-surface-400 shrink-0" />

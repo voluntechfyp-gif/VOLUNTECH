@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     @apply bg-surface-50 text-surface-800 font-sans min-h-screen antialiased;
   }
@@ -106,4 +111,8 @@
 
 .animate-shake-x {
   animation: shake-x 0.45s ease-in-out;
+}
+
+.pb-safe {
+  padding-bottom: max(0.875rem, env(safe-area-inset-bottom));
 }

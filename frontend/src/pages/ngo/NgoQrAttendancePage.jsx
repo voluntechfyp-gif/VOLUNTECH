@@ -574,7 +574,7 @@ export const NgoQrAttendancePage = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h2 className="text-base font-extrabold text-surface-900">Active Event</h2>
 
-              <div className="relative min-w-[240px]">
+              <div className="relative w-full sm:w-auto sm:min-w-[240px]">
                 <select
                   aria-label="Select event for QR attendance"
                   value={selectedEventId}

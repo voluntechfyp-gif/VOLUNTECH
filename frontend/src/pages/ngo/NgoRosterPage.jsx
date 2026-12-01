@@ -25,7 +25,8 @@ export const NgoRosterPage = () => {
       </div>
 
       <Card className="p-0 overflow-hidden">
-        <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-xs">
           <thead className="bg-surface-50 border-b border-surface-200 text-surface-600 font-bold uppercase tracking-wider">
             <tr>
               <th className="p-4">Student</th>
@@ -58,6 +59,7 @@ export const NgoRosterPage = () => {
             </tr>
           </tbody>
         </table>
+        </div>
       </Card>
     </div>
   );

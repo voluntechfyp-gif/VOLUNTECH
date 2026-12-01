@@ -152,7 +152,7 @@ export const NotificationsBell = () => {
           <div
             role="region"
             aria-label="In-app notifications panel"
-            className="absolute right-0 mt-2 w-[340px] sm:w-[390px] bg-white rounded-2xl border border-surface-200 shadow-dropdown z-40 overflow-hidden"
+            className="fixed inset-x-3 top-16 sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[390px] max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl border border-surface-200 shadow-dropdown z-40 overflow-hidden"
           >
             {/* Header */}
             <div className="px-4 py-3 border-b border-surface-100 bg-surface-50/70 flex items-center justify-between gap-2">

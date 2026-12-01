@@ -668,7 +668,7 @@ export const StudentQrScannerPage = () => {
         </div>
 
         {/* GPS Signal Accuracy Verification Bar (<20m strict rule) */}
-        <div className="grid grid-cols-3 gap-2 pt-0.5 text-[11px]">
+        <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-2 pt-0.5 text-[11px]">
           <div className="rounded-xl bg-surface-50 border border-surface-200/80 px-2.5 py-2">
             <p className="text-[10px] uppercase tracking-wider font-bold text-surface-400">
               GPS Accuracy
