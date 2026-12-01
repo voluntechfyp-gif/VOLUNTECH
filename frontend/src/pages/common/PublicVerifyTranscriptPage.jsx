@@ -6,7 +6,6 @@ import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import TranscriptQrScannerModal from '../../components/portfolio/TranscriptQrScannerModal';
-import { cn } from '../../utils/cn';
 import {
   VERIFY_STATES,
   DEMO_SAMPLE_VALID_ID,
