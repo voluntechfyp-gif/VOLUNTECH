@@ -1,12 +1,11 @@
 import React, {
-  createContext,
-  useContext,
   useState,
   useEffect,
   useMemo,
   useCallback,
 } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import { NotificationsContext } from '../hooks/useNotifications';
 import { rsvpApi } from '../api/rsvp';
 import { universityApi } from '../api/university';
 import { adminApi } from '../api/admin';
@@ -24,8 +23,6 @@ import {
   resolveNotificationsState,
   computeNotificationStats,
 } from '../utils/notifications';
-
-const NotificationsContext = createContext(null);
 
 function readStorageArray(key) {
   try {
@@ -416,12 +413,4 @@ export const NotificationsProvider = ({ children }) => {
       {children}
     </NotificationsContext.Provider>
   );
-};
-
-export const useNotifications = () => {
-  const ctx = useContext(NotificationsContext);
-  if (!ctx) {
-    throw new Error('useNotifications must be used within a NotificationsProvider');
-  }
-  return ctx;
 };

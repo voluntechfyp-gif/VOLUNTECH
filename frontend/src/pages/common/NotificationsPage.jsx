@@ -16,7 +16,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { useNotifications } from '../../context/NotificationsContext';
+import { useNotifications } from '../../hooks/useNotifications';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';

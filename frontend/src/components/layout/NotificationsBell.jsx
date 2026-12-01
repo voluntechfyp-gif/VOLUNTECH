@@ -14,7 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { useNotifications } from '../../context/NotificationsContext';
+import { useNotifications } from '../../hooks/useNotifications';
 import { Badge } from '../ui/Badge';
 import { cn } from '../../utils/cn';
 import {
