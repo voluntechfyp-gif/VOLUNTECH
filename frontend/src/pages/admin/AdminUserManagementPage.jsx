@@ -2,7 +2,6 @@ import React from 'react';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
-import { Users, UserX, UserCheck, Search } from 'lucide-react';
 
 export const AdminUserManagementPage = () => {
   return (
@@ -20,7 +19,8 @@ export const AdminUserManagementPage = () => {
 
       {/* User Table Matching "Html → Body-8.png" */}
       <Card className="p-0 overflow-hidden">
-        <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-left text-xs">
           <thead className="bg-surface-50 border-b border-surface-200 text-surface-600 font-bold uppercase tracking-wider">
             <tr>
               <th className="p-4">User</th>
@@ -61,6 +61,7 @@ export const AdminUserManagementPage = () => {
             </tr>
           </tbody>
         </table>
+        </div>
       </Card>
     </div>
   );

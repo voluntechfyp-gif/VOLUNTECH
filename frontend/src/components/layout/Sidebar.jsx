@@ -19,13 +19,14 @@ import {
   Tag,
   TrendingUp,
   FileSpreadsheet,
+  Settings,
   LogOut,
   HelpCircle,
   X,
 } from 'lucide-react';
 
 export const Sidebar = ({ mobileOpen, setMobileOpen }) => {
-  const { role, logout, user } = useAuth();
+  const { role, logout } = useAuth();
 
   // Navigation configuration per role matching the UI mockups
   const getNavItems = () => {
@@ -34,6 +35,7 @@ export const Sidebar = ({ mobileOpen, setMobileOpen }) => {
         { label: 'Dashboard', path: '/student/dashboard', icon: LayoutDashboard },
         { label: 'Opportunities', path: '/student/opportunities', icon: HeartHandshake },
         { label: 'My Events', path: '/student/events', icon: Calendar },
+        { label: 'Scan Attendance', path: '/student/scan', icon: QrCode },
         { label: 'Achievements', path: '/student/achievements', icon: Award },
         { label: 'My Profile', path: '/student/profile', icon: User },
       ];
@@ -49,6 +51,7 @@ export const Sidebar = ({ mobileOpen, setMobileOpen }) => {
         { label: 'Roster & Hours', path: '/ngo/roster', icon: FileSpreadsheet },
         { label: 'Broadcasts', path: '/ngo/broadcasts', icon: Megaphone },
         { label: 'Analytics', path: '/ngo/analytics', icon: BarChart3 },
+        { label: 'Settings & Documents', path: '/ngo/settings', icon: Settings },
       ];
     }
 

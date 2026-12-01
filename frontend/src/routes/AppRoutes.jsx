@@ -38,6 +38,16 @@ const NgoPendingVerificationPage = lazy(() =>
     default: m.NgoPendingVerificationPage,
   }))
 );
+const PublicVerifyTranscriptPage = lazy(() =>
+  import('../pages/common/PublicVerifyTranscriptPage').then((m) => ({
+    default: m.PublicVerifyTranscriptPage,
+  }))
+);
+const NotificationsPage = lazy(() =>
+  import('../pages/common/NotificationsPage').then((m) => ({
+    default: m.NotificationsPage,
+  }))
+);
 
 // Student Pages
 const StudentDashboardPage = lazy(() =>
@@ -62,6 +72,11 @@ const StudentProfilePage = lazy(() =>
 const StudentAchievementsPage = lazy(() =>
   import('../pages/student/StudentAchievementsPage').then((m) => ({
     default: m.StudentAchievementsPage,
+  }))
+);
+const StudentQrScannerPage = lazy(() =>
+  import('../pages/student/StudentQrScannerPage').then((m) => ({
+    default: m.StudentQrScannerPage,
   }))
 );
 
@@ -89,6 +104,9 @@ const NgoBroadcastPage = lazy(() =>
 );
 const NgoAnalyticsPage = lazy(() =>
   import('../pages/ngo/NgoAnalyticsPage').then((m) => ({ default: m.NgoAnalyticsPage }))
+);
+const NgoSettingsPage = lazy(() =>
+  import('../pages/ngo/NgoSettingsPage').then((m) => ({ default: m.NgoSettingsPage }))
 );
 
 // Admin Pages
@@ -165,8 +183,13 @@ export const AppRoutes = () => {
           <Route path="opportunities" element={<StudentOpportunitiesPage />} />
           <Route path="events" element={<StudentEventsPage />} />
           <Route path="events/details" element={<StudentEventDetailsPage />} />
+          <Route path="events/details/:id" element={<StudentEventDetailsPage />} />
+          <Route path="scan" element={<StudentQrScannerPage />} />
+          <Route path="scan/:eventId" element={<StudentQrScannerPage />} />
           <Route path="profile" element={<StudentProfilePage />} />
+          <Route path="settings" element={<Navigate to="/student/profile" replace />} />
           <Route path="achievements" element={<StudentAchievementsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
         </Route>
 
         {/* Protected NGO Portal Routes */}
@@ -201,6 +224,8 @@ export const AppRoutes = () => {
           <Route path="roster" element={<NgoRosterPage />} />
           <Route path="broadcasts" element={<NgoBroadcastPage />} />
           <Route path="analytics" element={<NgoAnalyticsPage />} />
+          <Route path="settings" element={<NgoSettingsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
         </Route>
 
         {/* Protected University / System Admin Portal Routes */}
@@ -237,7 +262,14 @@ export const AppRoutes = () => {
           <Route path="disputes" element={<AdminDisputesPage />} />
           <Route path="taxonomy" element={<AdminTaxonomyPage />} />
           <Route path="analytics" element={<AdminAnalyticsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
         </Route>
+
+        {/* Public Transcript Verification Portal Routes (VT-FE-20) */}
+        <Route path="/verify" element={<PublicVerifyTranscriptPage />} />
+        <Route path="/verify/:trackingId" element={<PublicVerifyTranscriptPage />} />
+        <Route path="/portfolio/verify" element={<PublicVerifyTranscriptPage />} />
+        <Route path="/portfolio/verify/:trackingId" element={<PublicVerifyTranscriptPage />} />
 
         {/* Status Views */}
         <Route path="/suspended" element={<AccountSuspendedPage />} />

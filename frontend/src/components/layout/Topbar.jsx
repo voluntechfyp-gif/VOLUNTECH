@@ -1,11 +1,20 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { Menu, Search, Bell, Settings, User as UserIcon, LogOut } from 'lucide-react';
+import { Menu, Search, Settings, LogOut } from 'lucide-react';
 import { Badge } from '../ui/Badge';
+import NotificationsBell from './NotificationsBell';
 
 export const Topbar = ({ setMobileOpen }) => {
   const { user, role, logout } = useAuth();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  const settingsPath =
+    role === 'volunteer'
+      ? '/student/profile'
+      : role === 'ngo'
+      ? '/ngo/settings'
+      : '/admin/batch-approval';
 
   return (
     <header className="h-16 bg-white border-b border-surface-200/80 sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6">
@@ -31,22 +40,17 @@ export const Topbar = ({ setMobileOpen }) => {
 
       {/* Right: Actions & User Menu */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Notification Bell */}
-        <button
-          className="relative p-2 rounded-xl text-surface-500 hover:text-surface-900 hover:bg-surface-100 transition-colors"
-          aria-label="View notifications"
-        >
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-brand-600 ring-2 ring-white" />
-        </button>
+        {/* In-App Notifications Center Bell Dropdown */}
+        <NotificationsBell />
 
         {/* Quick Settings */}
-        <button
+        <Link
+          to={settingsPath}
           className="p-2 rounded-xl text-surface-500 hover:text-surface-900 hover:bg-surface-100 transition-colors hidden sm:block"
           aria-label="Settings"
         >
           <Settings className="w-4 h-4" />
-        </button>
+        </Link>
 
         {/* User Pill / Dropdown */}
         <div className="relative">

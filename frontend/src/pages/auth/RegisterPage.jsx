@@ -1,254 +1,122 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
-import { UserCheck, Building2, ArrowRight, AlertCircle, Mail, Lock, User } from 'lucide-react';
-import { cn } from '../../utils/cn';
+import { RolePicker, StudentRegisterForm, NgoRegisterForm } from '../../components/auth';
 
+/**
+ * RegisterPage Orchestrator
+ * Seamlessly manages Role Selection and Role-Specific Sign-Up Flows
+ */
 export const RegisterPage = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [role, setRole] = useState('Student'); // 'Student' or 'NGO'
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    // Student specific
-    universityName: '',
-    registrationNumber: '',
-    department: '',
-    city: '',
-    // NGO specific
-    organizationName: '',
-    contactEmail: '',
-  });
+  // Determine initial role from URL query param (?role=student or ?role=ngo)
+  const initialRoleParam = searchParams.get('role')?.toLowerCase();
+  const initialRole =
+    initialRoleParam === 'ngo' ? 'NGO' : initialRoleParam === 'student' ? 'Student' : 'Student';
+  const initialMode = initialRoleParam ? 'form' : 'picker';
 
-  const [error, setError] = useState('');
+  const [selectedRole, setSelectedRole] = useState(initialRole);
+  const [viewMode, setViewMode] = useState(initialMode); // 'picker' | 'form'
   const [isLoading, setIsLoading] = useState(false);
+  const [apiError, setApiError] = useState('');
 
-  const handleChange = (e) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+  // Synchronize role state if URL parameter changes
+  useEffect(() => {
+    const roleParam = searchParams.get('role')?.toLowerCase();
+    if (roleParam === 'ngo') {
+      setSelectedRole('NGO');
+      setViewMode('form');
+    } else if (roleParam === 'student') {
+      setSelectedRole('Student');
+      setViewMode('form');
+    }
+  }, [searchParams]);
+
+  const handleSelectRole = (role) => {
+    setSelectedRole(role);
+    setApiError('');
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
+  const handleProceedToForm = () => {
+    setViewMode('form');
+    setSearchParams({ role: selectedRole.toLowerCase() });
+    setApiError('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
+  const handleBackToRoles = () => {
+    setViewMode('picker');
+    setSearchParams({});
+    setApiError('');
+  };
+
+  const handleRegisterSubmit = async (payload) => {
     setIsLoading(true);
+    setApiError('');
+
     try {
-      const payload = {
-        role,
-        name: formData.name,
-        email: formData.email,
-        password: formData.password,
-        city: formData.city,
-      };
-
-      if (role === 'Student') {
-        payload.universityName = formData.universityName;
-        payload.registrationNumber = formData.registrationNumber;
-        payload.department = formData.department;
-      } else {
-        payload.organizationName = formData.organizationName;
-        payload.registrationNumber = formData.registrationNumber;
-        payload.contactEmail = formData.contactEmail || formData.email;
-      }
-
       const res = await register(payload);
+
       if (res?.success) {
-        if (role === 'Student') navigate('/student/dashboard');
-        else navigate('/ngo/dashboard');
+        const userRole = res.role || payload.role.toLowerCase();
+        const profile = res.profile;
+
+        if (userRole === 'volunteer' || payload.role === 'Student') {
+          navigate('/student/dashboard', { replace: true });
+        } else if (userRole === 'ngo' || payload.role === 'NGO') {
+          // If NGO verification is pending, navigate to dedicated pending notice
+          if (profile?.verificationStatus === 'Pending') {
+            navigate('/ngo/pending-verification', { replace: true });
+          } else {
+            navigate('/ngo/dashboard', { replace: true });
+          }
+        } else {
+          navigate('/student/dashboard', { replace: true });
+        }
       } else {
-        setError(res?.message || 'Registration failed.');
+        const errorMsg =
+          res?.message || 'Registration failed. Please check the provided details.';
+        setApiError(errorMsg);
       }
     } catch (err) {
-      setError(err?.message || 'Registration failed. Please check your information.');
+      const errorMsg =
+        err?.message || 'Registration request could not be completed. Please try again.';
+      setApiError(errorMsg);
     } finally {
       setIsLoading(false);
     }
   };
 
+  if (viewMode === 'picker') {
+    return (
+      <RolePicker
+        selectedRole={selectedRole}
+        onSelectRole={handleSelectRole}
+        onProceed={handleProceedToForm}
+      />
+    );
+  }
+
+  if (selectedRole === 'NGO') {
+    return (
+      <NgoRegisterForm
+        onSubmit={handleRegisterSubmit}
+        onBackToRoles={handleBackToRoles}
+        isLoading={isLoading}
+        apiError={apiError}
+      />
+    );
+  }
+
   return (
-    <Card className="w-full max-w-lg p-8 shadow-elevated border-surface-200">
-      <div className="text-center space-y-2 mb-6">
-        <h1 className="text-2xl font-extrabold text-surface-900 tracking-tight">
-          Create Your Account
-        </h1>
-        <p className="text-xs text-surface-500">
-          Join VOLUNTECH to empower communities through verified impact.
-        </p>
-      </div>
-
-      {/* Role Selector Matching "Add NGO and University Buttons.png" */}
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        <button
-          type="button"
-          onClick={() => setRole('Student')}
-          className={cn(
-            'flex flex-col items-center justify-center p-3.5 rounded-2xl border-2 transition-all text-center',
-            role === 'Student'
-              ? 'border-brand-600 bg-brand-50/50 text-brand-700 shadow-sm'
-              : 'border-surface-200 hover:border-surface-300 text-surface-600'
-          )}
-        >
-          <UserCheck className="w-5 h-5 mb-1.5 text-brand-600" />
-          <span className="font-bold text-xs">Student Volunteer</span>
-          <span className="text-[10px] text-surface-400">Track & verify hours</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setRole('NGO')}
-          className={cn(
-            'flex flex-col items-center justify-center p-3.5 rounded-2xl border-2 transition-all text-center',
-            role === 'NGO'
-              ? 'border-brand-600 bg-brand-50/50 text-brand-700 shadow-sm'
-              : 'border-surface-200 hover:border-surface-300 text-surface-600'
-          )}
-        >
-          <Building2 className="w-5 h-5 mb-1.5 text-brand-600" />
-          <span className="font-bold text-xs">NGO Organization</span>
-          <span className="text-[10px] text-surface-400">Post & host events</span>
-        </button>
-      </div>
-
-      {error && (
-        <div className="mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-xs text-rose-700">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-3.5">
-        <Input
-          label="Full Name"
-          name="name"
-          placeholder="e.g. Zainab Ahmed"
-          value={formData.name}
-          onChange={handleChange}
-          leftIcon={User}
-          required
-        />
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Input
-            label="Email Address"
-            name="email"
-            type="email"
-            placeholder="name@example.com"
-            value={formData.email}
-            onChange={handleChange}
-            leftIcon={Mail}
-            required
-          />
-
-          <Input
-            label="Password"
-            name="password"
-            type="password"
-            placeholder="Min 6 characters"
-            value={formData.password}
-            onChange={handleChange}
-            leftIcon={Lock}
-            required
-          />
-        </div>
-
-        {/* Conditional Student Fields */}
-        {role === 'Student' && (
-          <>
-            <Input
-              label="University Name"
-              name="universityName"
-              placeholder="e.g. NUST / UAF / FAST"
-              value={formData.universityName}
-              onChange={handleChange}
-              required
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input
-                label="Roll / Registration No."
-                name="registrationNumber"
-                placeholder="e.g. NUST-CS-2023-089"
-                value={formData.registrationNumber}
-                onChange={handleChange}
-                required
-              />
-              <Input
-                label="Department"
-                name="department"
-                placeholder="e.g. Computer Science"
-                value={formData.department}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <Input
-              label="City"
-              name="city"
-              placeholder="e.g. Islamabad, Lahore, Faisalabad"
-              value={formData.city}
-              onChange={handleChange}
-              required
-            />
-          </>
-        )}
-
-        {/* Conditional NGO Fields */}
-        {role === 'NGO' && (
-          <>
-            <Input
-              label="Organization Name"
-              name="organizationName"
-              placeholder="e.g. Helping Hands Foundation"
-              value={formData.organizationName}
-              onChange={handleChange}
-              required
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input
-                label="Official NGO Reg. Number"
-                name="registrationNumber"
-                placeholder="e.g. REG-NGO-2026"
-                value={formData.registrationNumber}
-                onChange={handleChange}
-                required
-              />
-              <Input
-                label="City Headquartered"
-                name="city"
-                placeholder="e.g. Lahore, Karachi"
-                value={formData.city}
-                onChange={handleChange}
-                required
-              />
-            </div>
-          </>
-        )}
-
-        <Button
-          type="submit"
-          className="w-full py-3 mt-4"
-          isLoading={isLoading}
-          rightIcon={ArrowRight}
-        >
-          Create Account
-        </Button>
-      </form>
-
-      <div className="mt-6 text-center text-xs text-surface-500">
-        Already have an account?{' '}
-        <Link to="/login" className="font-bold text-brand-600 hover:underline">
-          Sign In
-        </Link>
-      </div>
-    </Card>
+    <StudentRegisterForm
+      onSubmit={handleRegisterSubmit}
+      onBackToRoles={handleBackToRoles}
+      isLoading={isLoading}
+      apiError={apiError}
+    />
   );
 };

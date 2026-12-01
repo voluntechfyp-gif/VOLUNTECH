@@ -35,7 +35,11 @@ export const NgoPendingVerificationPage = () => {
         </div>
 
         <div className="flex flex-col gap-2 pt-2">
-          <Link to="/ngo/dashboard" className="btn-primary w-full inline-flex">
+          <Link to="/ngo/settings" className="btn-primary w-full inline-flex font-bold">
+            <ShieldCheck className="w-4 h-4" />
+            <span>Upload / View Legal Documents</span>
+          </Link>
+          <Link to="/ngo/dashboard" className="btn-secondary w-full inline-flex">
             <ArrowLeft className="w-4 h-4" />
             <span>Go to NGO Overview</span>
           </Link>
