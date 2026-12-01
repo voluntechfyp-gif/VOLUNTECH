@@ -2,7 +2,7 @@ import React from 'react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
-import { Download, RefreshCw, FileText } from 'lucide-react';
+import { Download, RefreshCw } from 'lucide-react';
 
 export const NgoRosterPage = () => {
   return (

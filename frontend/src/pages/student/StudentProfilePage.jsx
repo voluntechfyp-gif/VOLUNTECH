@@ -15,7 +15,6 @@ import {
   ChevronDown,
   Check,
   AlertCircle,
-  Sliders,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import {
@@ -63,7 +62,7 @@ export const StudentProfilePage = () => {
   const [travelRadius, setTravelRadius] = useState(15);
 
   // UI state
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [recalculating, setRecalculating] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
