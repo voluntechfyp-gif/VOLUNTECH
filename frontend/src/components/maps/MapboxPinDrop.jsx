@@ -1,6 +1,4 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import mapboxgl from 'mapbox-gl';
-import 'mapbox-gl/dist/mapbox-gl.css';
 import {
   MapPin,
   Search,
@@ -129,62 +127,83 @@ export const MapboxPinDrop = ({
     reverseLookupRef.current = reverseLookupAddress;
   }, [onCoordinatesChange, reverseLookupAddress]);
 
-  // ── 1. Initialize Real Mapbox GL JS Map when token is configured ──────────
+  // ── 1. Lazy-Load & Initialize Mapbox GL JS ONLY when public token is configured ──
   useEffect(() => {
     if (!isMapboxMode || !mapContainerRef.current) return;
 
-    let map;
-    try {
-      mapboxgl.accessToken = mapboxToken;
-      map = new mapboxgl.Map({
-        container: mapContainerRef.current,
-        style: 'mapbox://styles/mapbox/streets-v12',
-        center: coordinates,
-        zoom,
-      });
+    let cancelled = false;
+    let map = null;
+    let marker = null;
 
-      map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
+    const initMapbox = async () => {
+      try {
+        const [{ default: mapboxgl }] = await Promise.all([
+          import('mapbox-gl'),
+          import('mapbox-gl/dist/mapbox-gl.css'),
+        ]);
 
-      const marker = new mapboxgl.Marker({
-        color: '#2563EB',
-        draggable: true,
-      })
-        .setLngLat(coordinates)
-        .addTo(map);
+        if (cancelled || !mapContainerRef.current) return;
 
-      marker.on('dragend', () => {
-        const lngLat = marker.getLngLat();
-        const next = [Number(lngLat.lng.toFixed(6)), Number(lngLat.lat.toFixed(6))];
-        skipNextRecenterRef.current = true;
-        coordsChangeRef.current?.(next);
-        reverseLookupRef.current?.(next);
-      });
+        mapboxgl.accessToken = mapboxToken;
+        map = new mapboxgl.Map({
+          container: mapContainerRef.current,
+          style: 'mapbox://styles/mapbox/streets-v12',
+          center: coordinates,
+          zoom,
+        });
 
-      map.on('click', (e) => {
-        const next = [Number(e.lngLat.lng.toFixed(6)), Number(e.lngLat.lat.toFixed(6))];
-        marker.setLngLat(next);
-        skipNextRecenterRef.current = true;
-        coordsChangeRef.current?.(next);
-        reverseLookupRef.current?.(next);
-      });
+        map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
 
-      map.on('load', () => {
-        setMapboxReady(true);
-        setMapboxFailed(false);
-      });
+        marker = new mapboxgl.Marker({
+          color: '#2563EB',
+          draggable: true,
+        })
+          .setLngLat(coordinates)
+          .addTo(map);
 
-      map.on('error', () => {
-        setMapboxFailed(true);
-        setMapboxReady(false);
-      });
+        marker.on('dragend', () => {
+          const lngLat = marker.getLngLat();
+          const next = [Number(lngLat.lng.toFixed(6)), Number(lngLat.lat.toFixed(6))];
+          skipNextRecenterRef.current = true;
+          coordsChangeRef.current?.(next);
+          reverseLookupRef.current?.(next);
+        });
 
-      mapInstanceRef.current = map;
-      markerRef.current = marker;
-    } catch {
-      setMapboxFailed(true);
-    }
+        map.on('click', (e) => {
+          const next = [Number(e.lngLat.lng.toFixed(6)), Number(e.lngLat.lat.toFixed(6))];
+          marker.setLngLat(next);
+          skipNextRecenterRef.current = true;
+          coordsChangeRef.current?.(next);
+          reverseLookupRef.current?.(next);
+        });
+
+        map.on('load', () => {
+          if (!cancelled) {
+            setMapboxReady(true);
+            setMapboxFailed(false);
+          }
+        });
+
+        map.on('error', () => {
+          if (!cancelled) {
+            setMapboxFailed(true);
+            setMapboxReady(false);
+          }
+        });
+
+        mapInstanceRef.current = map;
+        markerRef.current = marker;
+      } catch {
+        if (!cancelled) {
+          setMapboxFailed(true);
+        }
+      }
+    };
+
+    initMapbox();
 
     return () => {
+      cancelled = true;
       if (map) {
         map.remove();
       }

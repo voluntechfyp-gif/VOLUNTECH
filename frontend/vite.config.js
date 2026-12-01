@@ -12,6 +12,10 @@ export default defineConfig({
       filename: 'sw.js',
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'logo.svg', 'robots.txt'],
+      injectManifest: {
+        // Keep optional Mapbox GL JS lazy chunk out of initial PWA precache so install size stays well under 1.5MB.
+        globIgnores: ['**/*mapbox*'],
+      },
       manifest: {
         name: 'VOLUNTECH - AI-Powered Volunteer Management Platform',
         short_name: 'VolunTech',
@@ -35,6 +39,35 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    target: 'es2020',
+    sourcemap: false,
+    cssCodeSplit: true,
+    chunkSizeWarningLimit: 600,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /node_modules[\\/](react|react-dom|react-router-dom|scheduler)/,
+              priority: 20,
+            },
+            {
+              name: 'vendor-icons',
+              test: /node_modules[\\/]lucide-react/,
+              priority: 15,
+            },
+            {
+              name: 'vendor-network',
+              test: /node_modules[\\/](axios|socket\.io-client|engine\.io-client)/,
+              priority: 15,
+            },
+          ],
+        },
+      },
+    },
+  },
   server: {
     port: 3000,
     open: false,
