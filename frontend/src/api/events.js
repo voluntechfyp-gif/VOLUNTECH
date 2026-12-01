@@ -58,6 +58,18 @@ export const eventsApi = {
   getRecommendations: async (params = {}) => {
     return api.get('/recommendations', { params });
   },
+
+  /**
+   * Export attendee roster CSV for a specific event (NGO owner, UniversityAdmin, SystemAdmin)
+   * @param {string} eventId
+   * @returns {Promise<Blob>}
+   */
+  exportEventRosterCsv: async (eventId) => {
+    return api.get(`/events/${encodeURIComponent(eventId)}/roster.csv`, {
+      responseType: 'blob',
+      headers: { Accept: 'text/csv' },
+    });
+  },
 };
 
 export default eventsApi;

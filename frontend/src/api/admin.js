@@ -26,9 +26,10 @@ export const adminApi = {
   },
 
   /**
-   * Fetch admin analytics
+   * Fetch admin & university analytics
+   * @param {object} [params] - Optional { university }
    */
-  getAdminStats: async () => {
-    return api.get('/admin/stats');
+  getAdminStats: async (params = {}) => {
+    return api.get('/admin/stats', { params });
   },
 };
