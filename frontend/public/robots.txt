@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /verify
+Allow: /portfolio/verify
+Allow: /login
+Allow: /register
+Disallow: /student/
+Disallow: /ngo/
+Disallow: /admin/
