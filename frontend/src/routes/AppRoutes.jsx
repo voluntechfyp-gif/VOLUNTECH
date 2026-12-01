@@ -38,6 +38,11 @@ const NgoPendingVerificationPage = lazy(() =>
     default: m.NgoPendingVerificationPage,
   }))
 );
+const PublicVerifyTranscriptPage = lazy(() =>
+  import('../pages/common/PublicVerifyTranscriptPage').then((m) => ({
+    default: m.PublicVerifyTranscriptPage,
+  }))
+);
 
 // Student Pages
 const StudentDashboardPage = lazy(() =>
@@ -251,6 +256,12 @@ export const AppRoutes = () => {
           <Route path="taxonomy" element={<AdminTaxonomyPage />} />
           <Route path="analytics" element={<AdminAnalyticsPage />} />
         </Route>
+
+        {/* Public Transcript Verification Portal Routes (VT-FE-20) */}
+        <Route path="/verify" element={<PublicVerifyTranscriptPage />} />
+        <Route path="/verify/:trackingId" element={<PublicVerifyTranscriptPage />} />
+        <Route path="/portfolio/verify" element={<PublicVerifyTranscriptPage />} />
+        <Route path="/portfolio/verify/:trackingId" element={<PublicVerifyTranscriptPage />} />
 
         {/* Status Views */}
         <Route path="/suspended" element={<AccountSuspendedPage />} />

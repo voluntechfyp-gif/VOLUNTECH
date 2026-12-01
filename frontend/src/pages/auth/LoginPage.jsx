@@ -208,12 +208,18 @@ export const LoginPage = () => {
           </button>
         </div>
 
-        {/* Footer: Sign Up Link - Matches UI/Login.png */}
-        <div className="mt-8 pt-5 border-t border-surface-100 text-center">
+        {/* Footer: Sign Up & Public Transcript Verifier Links */}
+        <div className="mt-8 pt-5 border-t border-surface-100 text-center space-y-2">
           <p className="text-xs text-surface-500">
             Don't have an account?{' '}
             <Link to="/register" className="font-bold text-brand-600 hover:text-brand-700 hover:underline">
               Sign up
+            </Link>
+          </p>
+          <p className="text-[11px] text-surface-400">
+            Employer or registrar?{' '}
+            <Link to="/verify" className="font-bold text-emerald-700 hover:text-emerald-800 hover:underline">
+              Verify a Student Transcript →
             </Link>
           </p>
         </div>

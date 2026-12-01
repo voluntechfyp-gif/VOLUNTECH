@@ -12,7 +12,7 @@ import VerifiedHoursRing from '../../components/student/VerifiedHoursRing';
 import { cn } from '../../utils/cn';
 import {
   buildStudentPortfolioViewModel,
-  buildTranscriptVerificationUrl,
+  buildPublicTranscriptPortalUrl,
   saveBlobAsFile,
 } from '../../utils/studentPortfolio';
 import {
@@ -100,7 +100,7 @@ export const StudentAchievementsPage = () => {
 
   const displayedTrackingId = activeTrackingId || portfolio.defaultTrackingId;
   const verificationUrl = useMemo(
-    () => buildTranscriptVerificationUrl(displayedTrackingId),
+    () => buildPublicTranscriptPortalUrl(displayedTrackingId),
     [displayedTrackingId]
   );
 
@@ -458,6 +458,13 @@ export const StudentAchievementsPage = () => {
                 )}
               </div>
             )}
+
+            <Link
+              to={`/verify/${encodeURIComponent(displayedTrackingId)}`}
+              className="block text-center text-[11px] font-bold text-brand-600 hover:underline pt-1"
+            >
+              Open Public Verifier Portal →
+            </Link>
           </div>
         </Card>
       </div>

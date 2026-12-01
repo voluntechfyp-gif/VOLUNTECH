@@ -286,7 +286,7 @@ export function buildStudentPortfolioViewModel({
 }
 
 /**
- * Builds the official transcript verification URL matching backend /portfolio/verify/:trackingId
+ * Builds the official transcript verification API URL matching backend /api/v1/portfolio/verify/:trackingId
  */
 export function buildTranscriptVerificationUrl(trackingId = '') {
   const cleanId = encodeURIComponent(String(trackingId || '').trim());
@@ -295,6 +295,18 @@ export function buildTranscriptVerificationUrl(trackingId = '') {
       ? window.location.origin
       : 'http://localhost:5173';
   return `${origin}/api/v1/portfolio/verify/${cleanId}`;
+}
+
+/**
+ * Builds the shareable frontend Public Verification Portal URL (/portfolio/verify/:trackingId)
+ */
+export function buildPublicTranscriptPortalUrl(trackingId = '') {
+  const cleanId = encodeURIComponent(String(trackingId || '').trim());
+  const origin =
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : 'http://localhost:5173';
+  return `${origin}/portfolio/verify/${cleanId}`;
 }
 
 /**
