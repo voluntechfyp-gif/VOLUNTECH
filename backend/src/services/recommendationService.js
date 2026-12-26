@@ -1,4 +1,4 @@
-const natural = require('natural');
+const { TfIdf } = require('natural/lib/natural/tfidf');
 const Event = require('../models/Event');
 const StudentProfile = require('../models/StudentProfile');
 const logger = require('../utils/logger');
@@ -184,7 +184,7 @@ async function getRecommendationsForStudent(studentUserId, options = {}) {
   }
 
   // 3. Build TF-IDF model
-  const tfidf = new natural.TfIdf();
+  const tfidf = new TfIdf();
 
   // Document 0 is the Student Profile
   tfidf.addDocument(studentText);
