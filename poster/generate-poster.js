@@ -99,8 +99,11 @@ async function main() {
   const webStudentShot = fileToDataUrl('screenshots/web-student-dashboard.png');
   const webNgoShot = fileToDataUrl('screenshots/web-ngo-dashboard.png');
   const mobileAppShot = fileToDataUrl('screenshots/mobile-student-dashboard.png');
+  const qrDataUrl = fileToDataUrl(data.qrImagePath || 'assets/voluntech-qr.png');
+  const heroBgUrl = fileToDataUrl('assets/hero-volunteers.jpg');
 
   const html = template
+    .replace('{{HERO_BG_URL}}', heroBgUrl)
     .replace('{{UCP_LOGO_MARKUP}}', ucpLogoMarkup)
     .replace('{{TERM_BADGE}}', escapeHtml(data.termBadge))
     .replace('{{PROJECT_TITLE}}', escapeHtml(data.projectTitle))
@@ -111,7 +114,9 @@ async function main() {
     .replace('{{MEMBERS_HTML}}', membersHtml)
     .replace('{{WEB_STUDENT_SHOT}}', webStudentShot)
     .replace('{{WEB_NGO_SHOT}}', webNgoShot)
-    .replace('{{MOBILE_APP_SHOT}}', mobileAppShot);
+    .replace('{{MOBILE_APP_SHOT}}', mobileAppShot)
+    .replace('{{LIVE_URL_LABEL}}', escapeHtml(data.liveUrlLabel || 'voluntechai.vercel.app'))
+    .replace('{{QR_DATA_URL}}', qrDataUrl);
 
   fs.writeFileSync(OUT_HTML, html, 'utf8');
   console.log('Generated HTML:', OUT_HTML);

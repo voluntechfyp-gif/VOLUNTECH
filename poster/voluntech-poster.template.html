@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,7 +19,8 @@
       print-color-adjust: exact !important;
     }
 
-    html, body {
+    html,
+    body {
       width: 24in;
       height: 60in;
       background: #F8FAFC;
@@ -54,10 +56,32 @@
       flex-shrink: 0;
     }
 
+    .hero-bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(11, 19, 36, 0.88) 0%, rgba(15, 23, 42, 0.72) 55%, rgba(15, 23, 42, 0.48) 100%),
+        linear-gradient(180deg, rgba(11, 19, 36, 0.75) 0%, rgba(15, 23, 42, 0.38) 50%, rgba(11, 19, 36, 0.84) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
     .hero-bg-art {
       position: absolute;
       inset: 0;
-      opacity: 0.22;
+      opacity: 0.14;
+      z-index: 1;
       pointer-events: none;
     }
 
@@ -690,7 +714,7 @@
       background: #EA580C;
     }
 
-    /* ================= FOOTER (NO GITHUB / NO QR) ================= */
+    /* ================= FOOTER (SCAN TO TRY VOLUNTECH) ================= */
     .footer {
       height: 410px;
       background: linear-gradient(135deg, #0B1324 0%, #162442 100%);
@@ -711,111 +735,69 @@
     }
 
     .footer-title {
-      font-size: 58px;
+      font-size: 64px;
       font-weight: 900;
       color: #FFFFFF;
       letter-spacing: -0.5px;
     }
 
-    .footer-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-    }
-
-    .footer-pill {
+    .footer-url-pill {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      background: rgba(37, 99, 235, 0.24);
-      border: 2px solid rgba(96, 165, 250, 0.45);
-      color: #E2E8F0;
-      font-size: 30px;
-      font-weight: 700;
-      padding: 16px 30px;
-      border-radius: 999px;
-    }
-
-    .footer-pill.accent {
+      gap: 16px;
       background: linear-gradient(135deg, #0D9488, #2563EB);
-      border-color: transparent;
       color: #FFFFFF;
+      font-size: 40px;
+      font-weight: 800;
+      padding: 20px 50px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.35);
+      width: fit-content;
     }
 
     .footer-sub {
-      font-size: 27px;
+      font-size: 28px;
       color: #94A3B8;
       font-weight: 500;
     }
 
-    .footer-brand-card {
-      width: 440px;
-      height: 290px;
-      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
-      border: 3px solid rgba(96, 165, 250, 0.45);
-      border-radius: 28px;
-      padding: 28px 34px;
+    .qr-card {
+      width: 318px;
+      height: 318px;
+      background: #FFFFFF;
+      border-radius: 30px;
+      padding: 20px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
       box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4);
       flex-shrink: 0;
-      text-align: center;
     }
 
-    .footer-logo-row {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .footer-logo-box {
-      width: 68px;
-      height: 68px;
-      border-radius: 18px;
-      background: #2563EB;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.45);
-    }
-
-    .footer-brand-name {
-      font-size: 46px;
-      font-weight: 900;
-      color: #FFFFFF;
-      letter-spacing: -0.5px;
-    }
-
-    .footer-brand-meta {
-      font-size: 25px;
-      font-weight: 700;
-      color: #5EEAD4;
-      letter-spacing: 1px;
-    }
-
-    .footer-brand-dept {
-      font-size: 23px;
-      font-weight: 600;
-      color: #CBD5E1;
+    .qr-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
   </style>
 </head>
+
 <body>
   <div class="poster">
     <!-- ==================== 1. HEADER / HERO ==================== -->
     <header class="hero">
+      <img class="hero-bg-photo" src="{{HERO_BG_URL}}" alt="" />
+      <div class="hero-bg-overlay"></div>
       <svg class="hero-bg-art" viewBox="0 0 2304 1430" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="1880" cy="340" r="280" stroke="#60A5FA" stroke-width="3" stroke-dasharray="14 14"/>
-        <circle cx="1880" cy="340" r="420" stroke="#38BDF8" stroke-width="2" stroke-dasharray="8 18"/>
-        <circle cx="1880" cy="340" r="140" fill="#2563EB" fill-opacity="0.25"/>
-        <circle cx="380" cy="960" r="320" stroke="#2DD4BF" stroke-width="2.5" stroke-dasharray="12 16"/>
-        <path d="M260 440L720 680L1280 420L1880 340L2080 860" stroke="#93C5FD" stroke-width="3" stroke-opacity="0.5"/>
-        <circle cx="720" cy="680" r="14" fill="#60A5FA"/>
-        <circle cx="1280" cy="420" r="14" fill="#2DD4BF"/>
-        <circle cx="1880" cy="340" r="20" fill="#F97316"/>
+        <circle cx="1880" cy="340" r="280" stroke="#60A5FA" stroke-width="3" stroke-dasharray="14 14" />
+        <circle cx="1880" cy="340" r="420" stroke="#38BDF8" stroke-width="2" stroke-dasharray="8 18" />
+        <circle cx="1880" cy="340" r="140" fill="#2563EB" fill-opacity="0.25" />
+        <circle cx="380" cy="960" r="320" stroke="#2DD4BF" stroke-width="2.5" stroke-dasharray="12 16" />
+        <path d="M260 440L720 680L1280 420L1880 340L2080 860" stroke="#93C5FD" stroke-width="3" stroke-opacity="0.5" />
+        <circle cx="720" cy="680" r="14" fill="#60A5FA" />
+        <circle cx="1280" cy="420" r="14" fill="#2DD4BF" />
+        <circle cx="1880" cy="340" r="20" fill="#F97316" />
       </svg>
 
       <!-- Top Row: UCP Logo + University Name + Term Badge -->
@@ -838,8 +820,9 @@
         <div class="title-row">
           <div class="vt-icon-badge">
             <svg width="86" height="86" viewBox="0 0 48 48" fill="none">
-              <path d="M12 17L24 35L36 17" stroke="white" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="24" cy="12" r="3.8" fill="#93C5FD"/>
+              <path d="M12 17L24 35L36 17" stroke="white" stroke-width="5.2" stroke-linecap="round"
+                stroke-linejoin="round" />
+              <circle cx="24" cy="12" r="3.8" fill="#93C5FD" />
             </svg>
           </div>
           <h1 class="project-title">{{PROJECT_TITLE}}</h1>
@@ -872,17 +855,24 @@
         </div>
         <div class="abstract-card">
           <p class="abstract-text">
-            <strong>VOLUNTECH</strong> is a web and mobile platform uniting university students, verified NGOs, and academic administrations across Pakistan. It replaces scattered social media posts and manual paper logs with smart opportunity matching, QR and location-verified attendance, fast university hour approvals, achievement badges, and tamper-proof volunteer transcripts&mdash;making community service trusted, measurable, and rewarding in one place.
+            <strong>VOLUNTECH</strong> is a web and mobile platform uniting university students, verified NGOs, and
+            academic administrations across Pakistan. It replaces scattered social media posts and manual paper logs
+            with smart opportunity matching, QR and location-verified attendance, fast university hour approvals,
+            achievement badges, and tamper-proof volunteer transcripts&mdash;making community service trusted,
+            measurable, and rewarding in one place.
           </p>
           <div class="abstract-graphic">
             <svg width="160" height="145" viewBox="0 0 160 145" fill="none">
-              <rect x="20" y="18" width="120" height="108" rx="22" fill="#EFF6FF" stroke="#2563EB" stroke-width="4"/>
-              <circle cx="58" cy="60" r="16" fill="#2563EB"/>
-              <circle cx="102" cy="60" r="16" fill="#0D9488"/>
-              <path d="M40 100C40 87 50 80 58 80C66 80 76 87 76 100" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
-              <path d="M84 100C84 87 94 80 102 80C110 80 120 87 120 100" stroke="#0D9488" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="80" cy="24" r="15" fill="#F97316" stroke="#FFFFFF" stroke-width="4"/>
-              <path d="M74 24L78 28L87 19" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="20" y="18" width="120" height="108" rx="22" fill="#EFF6FF" stroke="#2563EB" stroke-width="4" />
+              <circle cx="58" cy="60" r="16" fill="#2563EB" />
+              <circle cx="102" cy="60" r="16" fill="#0D9488" />
+              <path d="M40 100C40 87 50 80 58 80C66 80 76 87 76 100" stroke="#2563EB" stroke-width="5"
+                stroke-linecap="round" />
+              <path d="M84 100C84 87 94 80 102 80C110 80 120 87 120 100" stroke="#0D9488" stroke-width="5"
+                stroke-linecap="round" />
+              <circle cx="80" cy="24" r="15" fill="#F97316" stroke="#FFFFFF" stroke-width="4" />
+              <path d="M74 24L78 28L87 19" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"
+                stroke-linejoin="round" />
             </svg>
           </div>
         </div>
@@ -898,16 +888,25 @@
           <div class="problem-row">
             <div class="problem-left">
               <div class="problem-icon">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
               </div>
-              <span class="problem-text">Volunteering opportunities scattered across informal social media &amp; chats</span>
+              <span class="problem-text">Volunteering opportunities scattered across informal social media &amp;
+                chats</span>
             </div>
             <div class="alert-dot">!</div>
           </div>
           <div class="problem-row">
             <div class="problem-left">
               <div class="problem-icon">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
               </div>
               <span class="problem-text">Unverified NGOs and lack of centralized institutional vetting</span>
             </div>
@@ -916,16 +915,25 @@
           <div class="problem-row">
             <div class="problem-left">
               <div class="problem-icon">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
               </div>
-              <span class="problem-text">Proxy attendance &amp; location spoofing without GPS or dynamic QR checks</span>
+              <span class="problem-text">Proxy attendance &amp; location spoofing without GPS or dynamic QR
+                checks</span>
             </div>
             <div class="alert-dot">!</div>
           </div>
           <div class="problem-row">
             <div class="problem-left">
               <div class="problem-icon">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
               </div>
               <span class="problem-text">Slow, manual university verification of student community service hours</span>
             </div>
@@ -934,9 +942,15 @@
           <div class="problem-row">
             <div class="problem-left">
               <div class="problem-icon">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6" />
+                  <path d="m9 15 2 2 4-4" />
+                </svg>
               </div>
-              <span class="problem-text">No tamper-proof way for employers &amp; universities to verify transcripts</span>
+              <span class="problem-text">No tamper-proof way for employers &amp; universities to verify
+                transcripts</span>
             </div>
             <div class="alert-dot">!</div>
           </div>
@@ -952,7 +966,11 @@
         <div class="features-grid">
           <div class="feature-card">
             <div class="feature-icon">
-              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+              </svg>
             </div>
             <div>
               <div class="feature-title">AI Skill Matchmaker</div>
@@ -962,7 +980,13 @@
 
           <div class="feature-card">
             <div class="feature-icon teal">
-              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm-4 3h3"/></svg>
+              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+                <path d="M14 14h3v3h-3zm4 4h3v3h-3zm-4 3h3" />
+              </svg>
             </div>
             <div>
               <div class="feature-title">QR + 50m Geofence</div>
@@ -972,7 +996,11 @@
 
           <div class="feature-card">
             <div class="feature-icon teal">
-              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
             </div>
             <div>
               <div class="feature-title">Geo-Event Discovery</div>
@@ -982,7 +1010,11 @@
 
           <div class="feature-card">
             <div class="feature-icon">
-              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
             </div>
             <div>
               <div class="feature-title">Live Socket &amp; Alerts</div>
@@ -992,7 +1024,12 @@
 
           <div class="feature-card">
             <div class="feature-icon amber">
-              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21h18" />
+                <path d="M5 21V7l8-4v18" />
+                <path d="M19 21V11l-6-4" />
+              </svg>
             </div>
             <div>
               <div class="feature-title">NGO Vetting Pipeline</div>
@@ -1002,7 +1039,11 @@
 
           <div class="feature-card">
             <div class="feature-icon">
-              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
             </div>
             <div>
               <div class="feature-title">Uni Batch Approvals</div>
@@ -1012,7 +1053,11 @@
 
           <div class="feature-card">
             <div class="feature-icon amber">
-              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="6" />
+                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+              </svg>
             </div>
             <div>
               <div class="feature-title">Milestone Badges</div>
@@ -1022,7 +1067,12 @@
 
           <div class="feature-card">
             <div class="feature-icon teal">
-              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
+              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6" />
+                <path d="M9 15l2 2 4-4" />
+              </svg>
             </div>
             <div>
               <div class="feature-title">Signed Transcripts</div>
@@ -1040,21 +1090,21 @@
         </div>
         <div class="arch-flow">
           <div class="arch-box clients">
-            <div class="arch-box-title">Clients (Web &amp; Mobile App)</div>
-            <div class="arch-pill">React 19 + Vite + Tailwind</div>
+            <div class="arch-box-title">Presentation (Web &amp; Mobile)</div>
+            <div class="arch-pill">React 19 + Vite &middot; Tailwind CSS</div>
             <div class="arch-pill">Mapbox GL &middot; jsQR &middot; Socket.io</div>
           </div>
           <div class="arch-arrow">&rarr;</div>
           <div class="arch-box backend">
-            <div class="arch-box-title">Backend Server</div>
-            <div class="arch-pill">Node.js + Express 4 + JWT</div>
-            <div class="arch-pill">TF-IDF AI &middot; TOTP &middot; PDFKit</div>
+            <div class="arch-box-title">Application Layer (API)</div>
+            <div class="arch-pill">Node.js + Express 4 &middot; JWT + RBAC</div>
+            <div class="arch-pill">TF-IDF AI &middot; TOTP/GPS &middot; PDFKit</div>
           </div>
           <div class="arch-arrow">&rarr;</div>
           <div class="arch-box database">
-            <div class="arch-box-title">Database &amp; Services</div>
-            <div class="arch-pill">MongoDB + Mongoose ODM</div>
-            <div class="arch-pill">SendGrid &middot; Mapbox &middot; Multer</div>
+            <div class="arch-box-title">Data &amp; Cloud Services</div>
+            <div class="arch-pill">MongoDB Atlas &middot; GeoJSON</div>
+            <div class="arch-pill">SendGrid Email &middot; Vercel Cloud</div>
           </div>
         </div>
       </section>
@@ -1111,10 +1161,14 @@
           <div class="info-card-header teal">Tools &amp; Testing</div>
           <div class="info-card-body">
             <ul>
-              <li><span class="bullet-dot"></span><span>MERN Stack + React 19 Responsive Web &amp; Mobile App</span></li>
-              <li><span class="bullet-dot"></span><span>23 Frontend test suites &amp; 30+ Postman API endpoints</span></li>
-              <li><span class="bullet-dot"></span><span>OxLint static checks, Rate Limiter &amp; NoSQL Sanitizer</span></li>
-              <li><span class="bullet-dot"></span><span>Netlify CI/CD deployment &amp; Vite bundle optimization</span></li>
+              <li><span class="bullet-dot"></span><span>MERN Stack + React 19 Responsive Web &amp; Mobile App</span>
+              </li>
+              <li><span class="bullet-dot"></span><span>23 Frontend test suites &amp; 30+ Postman API endpoints</span>
+              </li>
+              <li><span class="bullet-dot"></span><span>OxLint static checks, Rate Limiter &amp; NoSQL Sanitizer</span>
+              </li>
+              <li><span class="bullet-dot"></span><span>Vercel &amp; Netlify CI/CD deployment &amp; Vite
+                  optimization</span></li>
             </ul>
           </div>
         </div>
@@ -1123,41 +1177,30 @@
           <div class="info-card-header orange">Target Users</div>
           <div class="info-card-body">
             <ul>
-              <li><span class="bullet-dot orange"></span><span>University students earning verified volunteer hours</span></li>
-              <li><span class="bullet-dot orange"></span><span>Verified NGOs managing events, applicants &amp; attendance</span></li>
-              <li><span class="bullet-dot orange"></span><span>University &amp; System Admins auditing credits &amp; transcripts</span></li>
+              <li><span class="bullet-dot orange"></span><span>University students earning verified volunteer
+                  hours</span></li>
+              <li><span class="bullet-dot orange"></span><span>Verified NGOs managing events, applicants &amp;
+                  attendance</span></li>
+              <li><span class="bullet-dot orange"></span><span>University &amp; System Admins auditing credits &amp;
+                  transcripts</span></li>
             </ul>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- ==================== 3. FOOTER (PLATFORM HIGHLIGHTS) ==================== -->
+    <!-- ==================== 3. FOOTER (SCAN TO TRY VOLUNTECH) ==================== -->
     <footer class="footer">
       <div class="footer-left">
-        <div class="footer-title">Built for Verified Community Impact</div>
-        <div class="footer-badges">
-          <span class="footer-pill accent">4 Role Portals</span>
-          <span class="footer-pill">30s Rotating TOTP QR</span>
-          <span class="footer-pill">50m GPS Geofence</span>
-          <span class="footer-pill">HMAC-SHA256 Transcripts</span>
-        </div>
-        <div class="footer-sub">Student AI Matchmaking &bull; NGO Live Attendance &bull; University Batch Verification</div>
+        <div class="footer-title">Scan to try VOLUNTECH</div>
+        <div class="footer-url-pill">{{LIVE_URL_LABEL}}</div>
+        <div class="footer-sub">AI Skill Matching &bull; Live QR Attendance &bull; Official Volunteer Transcripts</div>
       </div>
-      <div class="footer-brand-card">
-        <div class="footer-logo-row">
-          <div class="footer-logo-box">
-            <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
-              <path d="M12 17L24 35L36 17" stroke="white" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="24" cy="12" r="3.8" fill="#93C5FD"/>
-            </svg>
-          </div>
-          <div class="footer-brand-name">VOLUNTECH</div>
-        </div>
-        <div class="footer-brand-meta">GROUP ID: {{GROUP_ID}}</div>
-        <div class="footer-brand-dept">BSSE Final Year Project &bull; UCP Lahore</div>
+      <div class="qr-card">
+        <img src="{{QR_DATA_URL}}" alt="VOLUNTECH Live App QR Code" />
       </div>
     </footer>
   </div>
 </body>
+
 </html>

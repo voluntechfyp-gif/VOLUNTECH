@@ -19,5 +19,7 @@
       "regNo": "L1F22BSSE0280"
     }
   ],
-  "ucpLogoPath": "assets/ucp-logo.png"
+  "ucpLogoPath": "assets/ucp-logo.png",
+  "liveUrlLabel": "voluntechai.vercel.app",
+  "qrImagePath": "assets/voluntech-qr.png"
 }
