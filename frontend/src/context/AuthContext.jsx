@@ -217,26 +217,15 @@ export const AuthProvider = ({ children }) => {
   };
 
   /**
-   * User registration handler
+   * User registration handler (does not auto-login; user proceeds to /login)
    */
   const register = async (userData) => {
     setAuthError(null);
     try {
       const res = await authApi.register(userData);
       if (res?.success && res.data) {
-        const { accessToken, user: newUser, profile: newProfile } = res.data;
-
-        setToken(accessToken);
-        setUser(newUser);
-        setProfile(newProfile);
-        localStorage.setItem('accessToken', accessToken);
-        localStorage.setItem('voluntech_user', JSON.stringify(newUser));
-        if (newProfile) {
-          localStorage.setItem('voluntech_profile', JSON.stringify(newProfile));
-        }
-
-        connectSocket();
-        const roleKey = ROLE_MAP[newUser.role] || newUser.role.toLowerCase();
+        const { user: newUser, profile: newProfile } = res.data;
+        const roleKey = ROLE_MAP[newUser?.role] || newUser?.role?.toLowerCase();
         return { success: true, user: newUser, profile: newProfile, role: roleKey };
       }
       const message = res?.message || 'Registration failed';

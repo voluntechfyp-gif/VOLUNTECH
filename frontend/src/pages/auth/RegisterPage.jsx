@@ -61,21 +61,13 @@ export const RegisterPage = () => {
       const res = await register(payload);
 
       if (res?.success) {
-        const userRole = res.role || payload.role.toLowerCase();
-        const profile = res.profile;
-
-        if (userRole === 'volunteer' || payload.role === 'Student') {
-          navigate('/student/dashboard', { replace: true });
-        } else if (userRole === 'ngo' || payload.role === 'NGO') {
-          // If NGO verification is pending, navigate to dedicated pending notice
-          if (profile?.verificationStatus === 'Pending') {
-            navigate('/ngo/pending-verification', { replace: true });
-          } else {
-            navigate('/ngo/dashboard', { replace: true });
-          }
-        } else {
-          navigate('/student/dashboard', { replace: true });
-        }
+        navigate('/login', {
+          replace: true,
+          state: {
+            registeredEmail: payload.email,
+            registeredMessage: 'Account created successfully! Please sign in to continue.',
+          },
+        });
       } else {
         const errorMsg =
           res?.message || 'Registration failed. Please check the provided details.';
