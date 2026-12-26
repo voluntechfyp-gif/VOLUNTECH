@@ -72,12 +72,37 @@ app.use(
 
 // Root info route
 app.get('/', (req, res) => {
+  const mongoose = require('mongoose');
   return res.status(200).json({
     success: true,
     message: 'VOLUNTECH API is running',
     health: '/api/v1/health',
+    dbReadyState: mongoose.connection.readyState,
   });
 });
+
+// On Vercel serverless, lazily connect to MongoDB per cold start for API routes
+if (process.env.VERCEL) {
+  const mongoose = require('mongoose');
+  const connectDB = require('./config/db');
+  app.use('/api/v1', async (req, res, next) => {
+    if (req.path === '/health') return next();
+    try {
+      if (mongoose.connection.readyState === 0) {
+        await connectDB();
+      }
+      return next();
+    } catch (err) {
+      return res.status(500).json({
+        success: false,
+        error: {
+          code: 'SERVERLESS_DB_ERROR',
+          message: err.message || 'Database connection failed',
+        },
+      });
+    }
+  });
+}
 
 // Mount main API v1 router
 app.use('/api/v1', apiRoutes);
