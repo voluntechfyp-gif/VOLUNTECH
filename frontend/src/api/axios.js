@@ -45,6 +45,28 @@ api.interceptors.request.use(
 );
 
 /**
+ * Normalizes backend error envelopes ({ success: false, error: { code, message } })
+ * so UI callers always receive a top-level message and code.
+ */
+function normalizeApiError(error, fallbackMessage) {
+  const data = error?.response?.data;
+  if (data && typeof data === 'object') {
+    return {
+      ...data,
+      message: data.message || data.error?.message || error.message || fallbackMessage,
+      code: data.code || data.error?.code,
+      statusCode: data.statusCode || error.response?.status,
+    };
+  }
+  return {
+    success: false,
+    message: error?.message || fallbackMessage,
+    statusCode: error?.response?.status || 500,
+    errors: [],
+  };
+}
+
+/**
  * Response Interceptor:
  * 1. Unwraps data or returns standard response envelope.
  * 2. On 401 TOKEN_EXPIRED or UNAUTHORIZED, automatically rotates token via POST /auth/refresh and retries queued requests.
@@ -62,12 +84,7 @@ api.interceptors.response.use(
       originalRequest?.url?.includes('/auth/refresh') ||
       originalRequest?.url?.includes('/auth/register')
     ) {
-      const errResponse = error.response?.data || {
-        success: false,
-        message: error.message || 'Authentication request failed',
-        errors: [],
-      };
-      return Promise.reject(errResponse);
+      return Promise.reject(normalizeApiError(error, 'Authentication request failed'));
     }
 
     // Check for 401 Unauthorized (Expired or Invalid access token)
@@ -118,20 +135,13 @@ api.interceptors.response.use(
 
         // Dispatch custom event so AuthContext can handle logout/redirect gracefully
         window.dispatchEvent(new CustomEvent('voluntech:unauthorized'));
-        return Promise.reject(refreshErr.response?.data || refreshErr);
+        return Promise.reject(normalizeApiError(refreshErr, 'Session expired. Please sign in again.'));
       } finally {
         isRefreshing = false;
       }
     }
 
-    const normalizedError = error.response?.data || {
-      success: false,
-      message: error.message || 'An unexpected network error occurred',
-      statusCode: error.response?.status || 500,
-      errors: [],
-    };
-
-    return Promise.reject(normalizedError);
+    return Promise.reject(normalizeApiError(error, 'An unexpected network error occurred'));
   }
 );
 

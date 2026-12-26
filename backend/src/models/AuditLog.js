@@ -12,12 +12,11 @@ const auditLogSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 // Make all fields immutable after creation
-auditLogSchema.pre('save', function (next) {
+auditLogSchema.pre('save', function () {
   if (!this.isNew) {
     // Prevent updates
-    return next(new Error('AuditLog entries are immutable'));
+    throw new Error('AuditLog entries are immutable');
   }
-  next();
 });
 
 module.exports = mongoose.model('AuditLog', auditLogSchema);

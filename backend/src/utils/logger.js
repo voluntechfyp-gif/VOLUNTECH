@@ -2,8 +2,10 @@ const winston = require('winston');
 const path = require('path');
 const fs = require('fs');
 
-// Ensure logs directory exists
-const logDirectory = path.join(process.cwd(), 'logs');
+// Ensure logs directory exists (use /tmp on read-only serverless filesystems such as Vercel)
+const logDirectory = process.env.VERCEL
+  ? path.join('/tmp', 'logs')
+  : path.join(process.cwd(), 'logs');
 if (!fs.existsSync(logDirectory)) {
   fs.mkdirSync(logDirectory, { recursive: true });
 }

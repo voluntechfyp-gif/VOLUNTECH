@@ -295,10 +295,11 @@ export const AuthProvider = ({ children }) => {
    */
   const hasPermission = useCallback(
     (permissionName) => {
+      if (normalizedRole === USER_ROLES.SYSTEM_ADMIN) return true;
       if (!profile) return false;
       return Boolean(profile[permissionName]);
     },
-    [profile]
+    [normalizedRole, profile]
   );
 
   // Derived state flags

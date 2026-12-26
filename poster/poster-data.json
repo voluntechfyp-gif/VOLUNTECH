@@ -1,0 +1,23 @@
+{
+  "termBadge": "OPEN HOUSE FALL-26",
+  "projectTitle": "VOLUNTECH",
+  "projectSubtitle": "AI-Powered Volunteer Management & Verification Platform",
+  "tagline": "Verified Service. Skill-Matched Impact.",
+  "groupId": "S26SE021",
+  "advisorName": "Hafiza Maria Kiran",
+  "members": [
+    {
+      "name": "Ashfaq Haider Khan",
+      "regNo": "L1F21BSSE0014"
+    },
+    {
+      "name": "Abu Bakar Rasheed",
+      "regNo": "L1F23BSSE0371"
+    },
+    {
+      "name": "Muhammad Mutiullah",
+      "regNo": "L1F22BSSE0280"
+    }
+  ],
+  "ucpLogoPath": "assets/ucp-logo.png"
+}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { isRouteAllowedForRole, ROLE_HOME_MAP } from '../../constants/roles';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -34,15 +35,12 @@ export const LoginPage = () => {
     try {
       const res = await login(email.trim().toLowerCase(), password);
       if (res?.success) {
-        if (from) {
-          navigate(from, { replace: true });
-        } else {
-          // Route based on user role
-          const role = res.role;
-          if (role === 'volunteer') navigate('/student/dashboard', { replace: true });
-          else if (role === 'ngo') navigate('/ngo/dashboard', { replace: true });
-          else navigate('/admin/dashboard', { replace: true });
-        }
+        const role = res.role;
+        const target =
+          from && isRouteAllowedForRole(from, role)
+            ? from
+            : ROLE_HOME_MAP[role] || '/student/dashboard';
+        navigate(target, { replace: true });
       } else {
         setError(res?.message || 'Invalid email or password.');
       }

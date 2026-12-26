@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { isRouteAllowedForRole } from '../constants/roles';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 
 /**
@@ -8,7 +9,7 @@ import { LoadingSpinner } from '../components/ui/LoadingSpinner';
  * Redirects already authenticated active users to their corresponding dashboard or return URL.
  */
 export const PublicOnlyRoute = ({ children }) => {
-  const { isAuthenticated, loading, getHomeRoute, isSuspended } = useAuth();
+  const { isAuthenticated, loading, getHomeRoute, isSuspended, role } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -20,8 +21,12 @@ export const PublicOnlyRoute = ({ children }) => {
       return <Navigate to="/suspended" replace />;
     }
 
-    // Honor original requested destination if passed in location state
-    const returnPath = location.state?.from?.pathname || getHomeRoute();
+    // Honor original requested destination only if it belongs to the active role
+    const requestedPath = location.state?.from?.pathname;
+    const returnPath =
+      requestedPath && isRouteAllowedForRole(requestedPath, role)
+        ? requestedPath
+        : getHomeRoute();
     return <Navigate to={returnPath} replace />;
   }
 

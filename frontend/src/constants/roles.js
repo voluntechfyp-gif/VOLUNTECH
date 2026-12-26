@@ -31,3 +31,20 @@ export const ROLE_HOME_MAP = {
   university_admin: '/admin/dashboard',
   system_admin: '/admin/dashboard',
 };
+
+/**
+ * Checks whether a return URL matches the user's normalized role so switching
+ * accounts on /login never redirects to another role's restricted portal.
+ */
+export function isRouteAllowedForRole(pathname, normalizedRole) {
+  if (!pathname || !normalizedRole) return false;
+  if (pathname.startsWith('/student')) return normalizedRole === USER_ROLES.VOLUNTEER;
+  if (pathname.startsWith('/ngo')) return normalizedRole === USER_ROLES.NGO;
+  if (pathname.startsWith('/admin')) {
+    return (
+      normalizedRole === USER_ROLES.UNIVERSITY_ADMIN ||
+      normalizedRole === USER_ROLES.SYSTEM_ADMIN
+    );
+  }
+  return true;
+}

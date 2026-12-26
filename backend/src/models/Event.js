@@ -109,11 +109,10 @@ eventSchema.index({ skillTags: 1 });
 eventSchema.index({ createdAt: -1 }); // cursor pagination
 
 // Validate endDate > startDate
-eventSchema.pre('validate', function (next) {
+eventSchema.pre('validate', function () {
   if (this.endDate && this.startDate && this.endDate <= this.startDate) {
     this.invalidate('endDate', 'End date must be after start date');
   }
-  next();
 });
 
 const Event = mongoose.model('Event', eventSchema);
