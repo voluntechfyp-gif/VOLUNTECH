@@ -224,6 +224,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await authApi.register(userData);
       if (res?.success && res.data) {
+        clearSession();
         const { user: newUser, profile: newProfile } = res.data;
         const roleKey = ROLE_MAP[newUser?.role] || newUser?.role?.toLowerCase();
         return { success: true, user: newUser, profile: newProfile, role: roleKey };
