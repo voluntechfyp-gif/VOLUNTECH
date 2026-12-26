@@ -18,7 +18,7 @@ export const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [showDemoPills, setShowDemoPills] = useState(false);
+  const [showDemoPills, setShowDemoPills] = useState(true);
 
   const from = location.state?.from?.pathname || null;
 
