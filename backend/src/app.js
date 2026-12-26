@@ -18,11 +18,14 @@ app.set('trust proxy', 1);
 // Security HTTP headers
 app.use(helmet());
 
-// CORS configuration
-const allowedOrigin = process.env.CLIENT_URL || 'http://localhost:3000';
+// CORS configuration (strip trailing slashes so exact Origin header matches)
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:3000')
+  .split(',')
+  .map((u) => u.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 app.use(
   cors({
-    origin: allowedOrigin,
+    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
