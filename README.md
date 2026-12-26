@@ -153,50 +153,7 @@ Health check: `GET http://localhost:5000/api/v1/health`
 
 ## 🔐 Environment Variables
 
-Create a `.env` file in `backend/` with the following:
-
-```env
-# Server
-PORT=5000
-NODE_ENV=development
-CLIENT_URL=http://localhost:3000
-
-# Database
-MONGODB_URI=mongodb://localhost:27017/voluntech
-
-# JWT
-JWT_SECRET=your_jwt_access_secret
-JWT_ACCESS_SECRET=your_jwt_access_secret
-JWT_ACCESS_EXPIRES_IN=1h
-JWT_REFRESH_SECRET=your_jwt_refresh_secret
-JWT_REFRESH_EXPIRES_IN=7d
-
-# Security
-BCRYPT_SALT_ROUNDS=12
-
-# Seed Credentials
-SEED_SYSTEM_ADMIN_EMAIL=admin@voluntech.org
-SEED_SYSTEM_ADMIN_PASSWORD=AdminPassword123!
-SEED_UNI_ADMIN_EMAIL=uniadmin@nust.edu.pk
-SEED_UNI_ADMIN_PASSWORD=UniAdminPassword123!
-
-# File Upload (Sprint 2)
-MULTER_STORAGE=local
-LOCAL_UPLOAD_PATH=uploads/
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
-AWS_REGION=
-AWS_S3_BUCKET=
-
-# Email (Sprint 2)
-SENDGRID_API_KEY=
-FROM_EMAIL=no-reply@voluntech.org
-
-# OTP (Sprint 2)
-OTP_EXPIRY_MIN=15
-```
-
----
+Are Hidden
 
 ## 📡 API Reference
 
