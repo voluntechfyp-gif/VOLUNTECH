@@ -12,6 +12,9 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
+// Trust reverse proxy headers (required for rate-limit behind Vercel/proxies)
+app.set('trust proxy', 1);
+
 // Security HTTP headers
 app.use(helmet());
 
@@ -66,6 +69,15 @@ app.use(
     skip: () => process.env.NODE_ENV === 'test',
   })
 );
+
+// Root info route
+app.get('/', (req, res) => {
+  return res.status(200).json({
+    success: true,
+    message: 'VOLUNTECH API is running',
+    health: '/api/v1/health',
+  });
+});
 
 // Mount main API v1 router
 app.use('/api/v1', apiRoutes);

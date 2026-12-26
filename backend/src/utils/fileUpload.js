@@ -1,5 +1,6 @@
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const multer = require('multer');
 const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const crypto = require('crypto');
@@ -8,10 +9,15 @@ const logger = require('./logger');
 // Determine storage type from env
 const storageType = process.env.MULTER_STORAGE || 'local';
 
-// Local storage configuration
-const localUploadPath = process.env.LOCAL_UPLOAD_PATH || 'uploads';
-if (!fs.existsSync(localUploadPath)) {
-  fs.mkdirSync(localUploadPath, { recursive: true });
+// Local storage configuration (use os.tmpdir() on read-only serverless filesystems such as Vercel)
+const defaultUploadPath = process.env.VERCEL ? path.join(os.tmpdir(), 'uploads') : 'uploads';
+const localUploadPath = process.env.LOCAL_UPLOAD_PATH || defaultUploadPath;
+if (storageType === 'local' && !fs.existsSync(localUploadPath)) {
+  try {
+    fs.mkdirSync(localUploadPath, { recursive: true });
+  } catch (err) {
+    logger.warn(`Unable to pre-create upload directory (${localUploadPath}): ${err.message}`);
+  }
 }
 const localStorage = multer.diskStorage({
   destination: function (req, file, cb) {

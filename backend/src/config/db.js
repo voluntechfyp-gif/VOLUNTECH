@@ -9,7 +9,9 @@ const connectDB = async () => {
   const uri = process.env.MONGODB_URI;
 
   if (!uri) {
-    logger.error('Database connection failed: MONGODB_URI environment variable is not defined.');
+    const errMsg = 'Database connection failed: MONGODB_URI environment variable is not defined.';
+    logger.error(errMsg);
+    if (process.env.VERCEL) throw new Error(errMsg);
     process.exit(1);
   }
 
@@ -18,6 +20,7 @@ const connectDB = async () => {
     logger.info(`MongoDB Connected successfully: Host: ${conn.connection.host} | Database: ${conn.connection.name}`);
   } catch (error) {
     logger.error(`MongoDB connection error: ${error.message}`);
+    if (process.env.VERCEL) throw error;
     process.exit(1);
   }
 };
