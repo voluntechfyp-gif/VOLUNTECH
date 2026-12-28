@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.voluntechai.twa",
+      "sha256_cert_fingerprints": [
+        "A7:2C:44:34:43:A9:A7:CB:3C:2B:84:5F:7E:86:06:95:C2:92:C9:43:C2:DD:E3:80:F8:A8:DD:5D:9E:2E:17:D5"
+      ]
+    }
+  }
+]
