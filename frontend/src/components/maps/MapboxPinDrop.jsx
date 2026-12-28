@@ -378,7 +378,7 @@ export const MapboxPinDrop = ({
         const topOffset = (centerTileY + dy) * 256 - centerPx.y;
         tiles.push({
           key: `${zoom}-${tx}-${ty}-${dx}-${dy}`,
-          url: `https://basemaps.cartocdn.com/rastertiles/voyager/${zoom}/${tx}/${ty}.png`,
+          url: `https://tile.openstreetmap.org/${zoom}/${tx}/${ty}.png`,
           leftOffset,
           topOffset,
         });
@@ -501,6 +501,23 @@ export const MapboxPinDrop = ({
                 </div>
                 <div className="w-1.5 h-1.5 rounded-full bg-surface-900/60 mt-0.5" />
               </div>
+            </div>
+
+            {/* OpenStreetMap Attribution */}
+            <div
+              className="absolute bottom-2 left-2 z-20 px-2 py-0.5 rounded-md bg-white/85 backdrop-blur-xs text-[10px] font-medium text-surface-600 pointer-events-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              ©{' '}
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-brand-600"
+              >
+                OpenStreetMap
+              </a>{' '}
+              contributors
             </div>
 
             {/* Fallback Zoom + Center Controls */}
