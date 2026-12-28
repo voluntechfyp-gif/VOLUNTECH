@@ -1,4 +1,11 @@
 const PDFDocument = require('pdfkit');
+// Static references ensure serverless bundlers (e.g. Vercel NFT) trace PDFKit's standard font modules
+try {
+  require('../../node_modules/pdfkit/js/standard-fonts/Helvetica.cjs');
+  require('../../node_modules/pdfkit/js/standard-fonts/HelveticaBold.cjs');
+} catch {
+  // Ignore if hoisted differently; vercel.json includeFiles also bundles standard-fonts
+}
 const crypto = require('crypto');
 const uuidv4 = () => crypto.randomUUID();
 const StudentProfile = require('../models/StudentProfile');

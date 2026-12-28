@@ -17,14 +17,22 @@ const downloadTranscript = asyncHandler(async (req, res) => {
 
   const { doc, transcriptRecord } = await generateStudentTranscript(studentUserId);
 
+  const pdfBuffer = await new Promise((resolve, reject) => {
+    const chunks = [];
+    doc.on('data', (chunk) => chunks.push(chunk));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+    doc.end();
+  });
+
   const safeFilename = `VolunTech-Transcript-${(transcriptRecord.registrationNumber || 'Student').replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
 
   res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Length', pdfBuffer.length);
   res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}"`);
   res.setHeader('X-Transcript-Tracking-Id', transcriptRecord.trackingId);
 
-  doc.pipe(res);
-  doc.end();
+  return res.status(200).send(pdfBuffer);
 });
 
 /**
