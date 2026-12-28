@@ -4,7 +4,7 @@ import heroVolunteersImg from '../../assets/hero-volunteers.jpg';
 import { AnimatedTaglineLoop } from './AnimatedTaglineLoop';
 
 const SPLASH_SESSION_KEY = 'voluntech_opening_intro_seen';
-const SPLASH_DURATION_MS = 3800;
+const SPLASH_DURATION_MS = 3200;
 
 const SPLASH_LINES = [
   'Connecting University Volunteers with Verified NGOs',
@@ -114,7 +114,7 @@ export const SplashIntroOverlay = () => {
 
         <AnimatedTaglineLoop
           lines={SPLASH_LINES}
-          intervalMs={1850}
+          intervalMs={1550}
           className="items-center text-center min-h-[4.5rem]"
           textClassName="text-xl sm:text-3xl font-extrabold text-white tracking-tight"
         />

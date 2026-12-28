@@ -54,11 +54,6 @@ export const AnimatedTaglineLoop = ({
         <p className={cn('text-sm sm:text-base font-semibold text-slate-100 leading-snug', textClassName)}>
           {currentText}
         </p>
-        <span
-          aria-hidden="true"
-          style={{ animationDuration: `${Math.max(800, intervalMs - 320)}ms` }}
-          className="mt-2 block h-[2px] w-full max-w-[220px] rounded-full bg-gradient-to-r from-sky-400 via-brand-400 to-transparent animate-line-sweep origin-left"
-        />
       </div>
     </div>
   );
