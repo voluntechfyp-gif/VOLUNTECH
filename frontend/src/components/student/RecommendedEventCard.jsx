@@ -222,7 +222,7 @@ export const RecommendedEventCard = ({ card }) => {
         </div>
 
         <Link
-          to={`/student/events/${card._id}`}
+          to={`/student/events/details/${card._id}`}
           className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-surface-50 hover:bg-brand-50 text-xs font-bold text-surface-800 hover:text-brand-700 border border-surface-200/80 hover:border-brand-200 transition-colors"
         >
           <span>View Opportunity</span>
