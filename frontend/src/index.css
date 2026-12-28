@@ -101,6 +101,37 @@
   }
 }
 
+@keyframes tagline-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes line-sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes hero-zoom {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
 .animate-qr-scan {
   animation: qr-scan-line 2.2s ease-in-out infinite;
 }
@@ -111,6 +142,18 @@
 
 .animate-shake-x {
   animation: shake-x 0.45s ease-in-out;
+}
+
+.animate-tagline-in {
+  animation: tagline-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-line-sweep {
+  animation: line-sweep 1.5s linear forwards;
+}
+
+.animate-hero-zoom {
+  animation: hero-zoom 7s ease-out forwards;
 }
 
 .pb-safe {

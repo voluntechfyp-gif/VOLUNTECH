@@ -2,6 +2,7 @@ import React from 'react';
 import { Outlet, Link } from 'react-router-dom';
 import { Sparkles, ShieldCheck, Award } from 'lucide-react';
 import heroVolunteersImg from '../../assets/hero-volunteers.jpg';
+import { AnimatedTaglineLoop } from '../common/AnimatedTaglineLoop';
 
 export const AuthLayout = () => {
   return (
@@ -66,9 +67,14 @@ export const AuthLayout = () => {
             Uniting University Volunteers &amp; Verified NGOs
           </h1>
 
-          <p className="text-xs sm:text-sm lg:text-base text-slate-200/90 leading-relaxed max-w-lg">
-            Discover skill-matched community opportunities, verify attendance with live QR &amp; GPS check-ins, and earn official university-approved volunteer transcripts in one place.
-          </p>
+          <AnimatedTaglineLoop
+            intervalMs={2600}
+            textClassName="text-xs sm:text-sm lg:text-base text-slate-200/95 font-medium"
+            lines={[
+              'Discover AI-matched community opportunities near your campus.',
+              'Verify attendance with live QR & GPS and earn official volunteer transcripts.',
+            ]}
+          />
 
           {/* Compact Highlight Pills (visible on sm+ to keep mobile compact) */}
           <div className="hidden sm:flex flex-wrap gap-2.5 pt-1">
