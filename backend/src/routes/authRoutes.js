@@ -22,6 +22,13 @@ router.post('/register', authLimiter, validateRegister, authController.register)
 router.post('/login', authLimiter, validateLogin, authController.login);
 
 /**
+ * @route   POST /api/v1/auth/google
+ * @desc    Verify Google OAuth token and sign in or prompt registration
+ * @access  Public
+ */
+router.post('/google', authLimiter, authController.googleLogin);
+
+/**
  * @route   POST /api/v1/auth/forgot-password
  * @desc    Request password reset OTP (15-min expiry)
  * @access  Public

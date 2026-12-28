@@ -62,6 +62,40 @@ const login = asyncHandler(async (req, res) => {
 });
 
 /**
+ * Google Sign-In
+ * POST /api/v1/auth/google
+ */
+const googleLogin = asyncHandler(async (req, res) => {
+  const { credential, accessToken } = req.body;
+  const result = await authService.loginWithGoogle({ credential, accessToken });
+
+  if (result.needsRegistration) {
+    return sendSuccess(
+      res,
+      {
+        needsRegistration: true,
+        googleProfile: result.googleProfile,
+      },
+      'Google account verified. Please complete registration.',
+      200
+    );
+  }
+
+  res.cookie('refreshToken', result.refreshToken, REFRESH_COOKIE_OPTIONS);
+
+  return sendSuccess(
+    res,
+    {
+      needsRegistration: false,
+      accessToken: result.accessToken,
+      user: result.user,
+    },
+    'Google login successful.',
+    200
+  );
+});
+
+/**
  * Refresh access token & rotate refresh cookie
  * POST /api/v1/auth/refresh
  */
@@ -299,6 +333,7 @@ const suspendUser = asyncHandler(async (req, res) => {
 module.exports = {
   register,
   login,
+  googleLogin,
   refresh,
   logout,
   getMe,

@@ -59,10 +59,13 @@ export const StudentRegisterForm = ({
   onBackToRoles,
   isLoading = false,
   apiError = '',
+  initialName = '',
+  initialEmail = '',
+  fromGoogle = false,
 }) => {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
+    name: initialName,
+    email: initialEmail,
     password: '',
     confirmPassword: '',
     universityName: '',
@@ -183,6 +186,15 @@ export const StudentRegisterForm = ({
           Provide your academic credentials to unlock verified community events and AI matching.
         </p>
       </div>
+
+      {fromGoogle && !apiError && (
+        <div className="mb-6 p-3.5 rounded-xl bg-brand-50 border border-brand-200 flex items-start gap-2.5 text-xs text-brand-800">
+          <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-brand-600" />
+          <span>
+            Google account verified! Your name and email are pre-filled — finish your academic details and set a password below to complete sign-up.
+          </span>
+        </div>
+      )}
 
       {/* Global API Error */}
       {apiError && (

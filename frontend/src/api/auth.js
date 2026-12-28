@@ -9,6 +9,13 @@ export const authApi = {
   },
 
   /**
+   * Google Sign-In verification (credential ID token or OAuth2 accessToken)
+   */
+  googleLogin: async (payload) => {
+    return api.post('/auth/google', payload);
+  },
+
+  /**
    * Register a new Student or NGO
    */
   register: async (userData) => {

@@ -39,15 +39,18 @@ export const NgoRegisterForm = ({
   onBackToRoles,
   isLoading = false,
   apiError = '',
+  initialName = '',
+  initialEmail = '',
+  fromGoogle = false,
 }) => {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
+    name: initialName,
+    email: initialEmail,
     password: '',
     confirmPassword: '',
     organizationName: '',
     registrationNumber: '',
-    contactEmail: '',
+    contactEmail: initialEmail,
     sameAsAccountEmail: true,
     city: '',
     website: '',
@@ -197,6 +200,15 @@ export const NgoRegisterForm = ({
           </p>
         </div>
       </div>
+
+      {fromGoogle && !apiError && (
+        <div className="mb-6 p-3.5 rounded-xl bg-brand-50 border border-brand-200 flex items-start gap-2.5 text-xs text-brand-800">
+          <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-brand-600" />
+          <span>
+            Google account verified! Your name and email are pre-filled — finish your organization details and set a password below.
+          </span>
+        </div>
+      )}
 
       {/* Global API Error */}
       {apiError && (

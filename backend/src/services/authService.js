@@ -309,9 +309,118 @@ const getMe = async (userId) => {
   };
 };
 
+const DEFAULT_GOOGLE_CLIENT_ID =
+  '889242886212-7ramscbqd0s9siabpa9qnuiqu2ag3i9q.apps.googleusercontent.com';
+
+/**
+ * Verifies a Google ID token (credential) or OAuth2 access token with Google
+ * and returns normalized { email, name }.
+ */
+const verifyGoogleToken = async ({ credential, accessToken }) => {
+  const expectedClientId = process.env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID;
+
+  if (credential) {
+    const res = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+    );
+    if (!res.ok) {
+      throw new AppError('Invalid or expired Google credential.', 401, 'GOOGLE_AUTH_FAILED');
+    }
+    const info = await res.json();
+    const isVerified = info.email_verified === true || info.email_verified === 'true';
+    if (info.aud !== expectedClientId || !isVerified || !info.email) {
+      throw new AppError('Google account verification failed.', 401, 'GOOGLE_AUTH_FAILED');
+    }
+    return {
+      email: String(info.email).trim().toLowerCase(),
+      name: String(info.name || info.given_name || '').trim(),
+    };
+  }
+
+  if (accessToken) {
+    const tokenRes = await fetch(
+      `https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=${encodeURIComponent(accessToken)}`
+    );
+    if (!tokenRes.ok) {
+      throw new AppError('Invalid or expired Google access token.', 401, 'GOOGLE_AUTH_FAILED');
+    }
+    const tokenInfo = await tokenRes.json();
+    const isVerified = tokenInfo.email_verified === true || tokenInfo.email_verified === 'true';
+    if (tokenInfo.aud !== expectedClientId || !isVerified) {
+      throw new AppError('Google token audience or email verification failed.', 401, 'GOOGLE_AUTH_FAILED');
+    }
+
+    const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!profileRes.ok) {
+      throw new AppError('Failed to fetch Google user profile.', 401, 'GOOGLE_AUTH_FAILED');
+    }
+    const profile = await profileRes.json();
+    if (!profile.email) {
+      throw new AppError('Google account did not provide an email address.', 401, 'GOOGLE_AUTH_FAILED');
+    }
+    return {
+      email: String(profile.email).trim().toLowerCase(),
+      name: String(profile.name || profile.given_name || '').trim(),
+    };
+  }
+
+  throw new AppError('Google token is required.', 400, 'VALIDATION_ERROR');
+};
+
+/**
+ * Login existing user via verified Google account, or prompt new users to register
+ */
+const loginWithGoogle = async ({ credential, accessToken }) => {
+  const googleProfile = await verifyGoogleToken({ credential, accessToken });
+
+  const user = await User.findOne({ email: googleProfile.email }).select('+refreshTokenHash');
+  if (!user) {
+    return {
+      needsRegistration: true,
+      googleProfile,
+    };
+  }
+
+  if (user.isSuspended) {
+    throw new AppError(
+      'Your account has been suspended. Please contact administration.',
+      403,
+      'ACCOUNT_SUSPENDED'
+    );
+  }
+
+  if (!user.isActive) {
+    throw new AppError(
+      'Your account is deactivated. Please contact administration.',
+      403,
+      'ACCOUNT_INACTIVE'
+    );
+  }
+
+  const jwtAccessToken = signAccessToken({ id: user._id, role: user.role });
+  const refreshToken = signRefreshToken({ id: user._id });
+
+  user.refreshTokenHash = await bcrypt.hash(refreshToken, BCRYPT_ROUNDS);
+  await user.save();
+
+  return {
+    needsRegistration: false,
+    accessToken: jwtAccessToken,
+    refreshToken,
+    user: {
+      id: user._id,
+      name: user.name,
+      role: user.role,
+    },
+  };
+};
+
 module.exports = {
   register,
   login,
+  loginWithGoogle,
   refresh,
   logout,
   getMe,

@@ -175,6 +175,32 @@ export const AuthProvider = ({ children }) => {
   }, [clearSession, refreshUser]);
 
   /**
+   * Hydrates authenticated user state, profile, localStorage, and Socket.io after token issuance
+   */
+  const completeAuthenticatedSession = async (accessToken, loggedUser) => {
+    setToken(accessToken);
+    setUser(loggedUser);
+    localStorage.setItem('accessToken', accessToken);
+    localStorage.setItem('voluntech_user', JSON.stringify(loggedUser));
+
+    let userProfile = null;
+    try {
+      const meRes = await authApi.getMe();
+      if (meRes?.data?.profile) {
+        userProfile = meRes.data.profile;
+        setProfile(userProfile);
+        localStorage.setItem('voluntech_profile', JSON.stringify(userProfile));
+      }
+    } catch {
+      // Profile fetch failure is non-fatal to login
+    }
+
+    connectSocket();
+    const roleKey = ROLE_MAP[loggedUser.role] || loggedUser.role.toLowerCase();
+    return { success: true, user: loggedUser, profile: userProfile, role: roleKey };
+  };
+
+  /**
    * User login handler
    */
   const login = async (email, password) => {
@@ -183,34 +209,41 @@ export const AuthProvider = ({ children }) => {
       const res = await authApi.login(email, password);
       if (res?.success && res.data) {
         const { accessToken, user: loggedUser } = res.data;
-
-        setToken(accessToken);
-        setUser(loggedUser);
-        localStorage.setItem('accessToken', accessToken);
-        localStorage.setItem('voluntech_user', JSON.stringify(loggedUser));
-
-        // Fetch full profile immediately
-        let userProfile = null;
-        try {
-          const meRes = await authApi.getMe();
-          if (meRes?.data?.profile) {
-            userProfile = meRes.data.profile;
-            setProfile(userProfile);
-            localStorage.setItem('voluntech_profile', JSON.stringify(userProfile));
-          }
-        } catch {
-          // Profile fetch failure is non-fatal to login
-        }
-
-        connectSocket();
-        const roleKey = ROLE_MAP[loggedUser.role] || loggedUser.role.toLowerCase();
-        return { success: true, user: loggedUser, profile: userProfile, role: roleKey };
+        return await completeAuthenticatedSession(accessToken, loggedUser);
       }
       const message = res?.message || 'Login failed';
       setAuthError(message);
       return { success: false, message };
     } catch (err) {
       const message = err?.message || 'Authentication failed. Please check your credentials.';
+      setAuthError(message);
+      return { success: false, message };
+    }
+  };
+
+  /**
+   * Google Sign-In handler (logs in existing accounts or returns needsRegistration for new emails)
+   */
+  const loginWithGoogle = async (googlePayload) => {
+    setAuthError(null);
+    try {
+      const res = await authApi.googleLogin(googlePayload);
+      if (res?.success && res.data) {
+        if (res.data.needsRegistration) {
+          return {
+            success: false,
+            needsRegistration: true,
+            googleProfile: res.data.googleProfile,
+          };
+        }
+        const { accessToken, user: loggedUser } = res.data;
+        return await completeAuthenticatedSession(accessToken, loggedUser);
+      }
+      const message = res?.message || 'Google sign-in failed.';
+      setAuthError(message);
+      return { success: false, message };
+    } catch (err) {
+      const message = err?.message || 'Google sign-in failed. Please try again.';
       setAuthError(message);
       return { success: false, message };
     }
@@ -315,6 +348,7 @@ export const AuthProvider = ({ children }) => {
     isNgoPending,
     // Methods
     login,
+    loginWithGoogle,
     register,
     logout,
     refreshUser,

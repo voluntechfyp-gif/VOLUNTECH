@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { RolePicker, StudentRegisterForm, NgoRegisterForm } from '../../components/auth';
 
@@ -10,7 +10,12 @@ import { RolePicker, StudentRegisterForm, NgoRegisterForm } from '../../componen
 export const RegisterPage = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const [prefillName] = useState(() => location.state?.prefillName || '');
+  const [prefillEmail] = useState(() => location.state?.prefillEmail || '');
+  const [fromGoogle] = useState(() => Boolean(location.state?.fromGoogle));
 
   // Determine initial role from URL query param (?role=student or ?role=ngo)
   const initialRoleParam = searchParams.get('role')?.toLowerCase();
@@ -99,6 +104,9 @@ export const RegisterPage = () => {
         onBackToRoles={handleBackToRoles}
         isLoading={isLoading}
         apiError={apiError}
+        initialName={prefillName}
+        initialEmail={prefillEmail}
+        fromGoogle={fromGoogle}
       />
     );
   }
@@ -109,6 +117,9 @@ export const RegisterPage = () => {
       onBackToRoles={handleBackToRoles}
       isLoading={isLoading}
       apiError={apiError}
+      initialName={prefillName}
+      initialEmail={prefillEmail}
+      fromGoogle={fromGoogle}
     />
   );
 };
