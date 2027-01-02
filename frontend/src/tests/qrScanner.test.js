@@ -117,6 +117,26 @@ function testErrorClassification() {
   });
   console.assert(notCheckedIn.title.includes('Check-In'), 'Check-out before check-in must guide user');
 
+  const alreadyCheckedIn = classifyAttendanceScanError({
+    code: 'ALREADY_CHECKED_IN',
+    message: 'You have already checked in to this event.',
+  });
+  console.assert(
+    alreadyCheckedIn.isDuplicate === true && alreadyCheckedIn.duplicateType === 'checked_in',
+    'Duplicate check-in error must flag duplicate popup'
+  );
+
+  const alreadyCompleted = classifyAttendanceScanError({
+    error: {
+      code: 'ATTENDANCE_ALREADY_COMPLETED',
+      message: 'You have already checked in and checked out of this event.',
+    },
+  });
+  console.assert(
+    alreadyCompleted.isDuplicate === true && alreadyCompleted.duplicateType === 'completed',
+    'Duplicate check-out/re-scan must flag completed duplicate popup'
+  );
+
   console.log('✓ Backend check-in/out error classifier passed all checks');
 }
 

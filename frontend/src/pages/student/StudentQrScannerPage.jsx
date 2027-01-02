@@ -66,6 +66,7 @@ export const StudentQrScannerPage = () => {
   const [scanState, setScanState] = useState(SCAN_RESULT_STATES.IDLE);
   const [scanOutcome, setScanOutcome] = useState(null);
   const [scanToastAlert, setScanToastAlert] = useState(null);
+  const [duplicatePopup, setDuplicatePopup] = useState(null);
   const [showManualPin, setShowManualPin] = useState(false);
   const [manualPin, setManualPin] = useState('');
 
@@ -76,6 +77,7 @@ export const StudentQrScannerPage = () => {
   const rafRef = useRef(null);
   const lastFrameDecodeMsRef = useRef(0);
   const isSubmittingRef = useRef(false);
+  const demoAttendanceStatusRef = useRef({});
 
   // ── 1. Load Student's Accepted Upcoming RSVPs ─────────────────────────────
   useEffect(() => {
@@ -266,6 +268,31 @@ export const StudentQrScannerPage = () => {
           };
         }
 
+        const currentDemoStatus = demoAttendanceStatusRef.current[selectedEventId];
+        if (currentDemoStatus === 'CheckedOut') {
+          throw {
+            code: 'ATTENDANCE_ALREADY_COMPLETED',
+            message:
+              'You have already checked in and checked out of this event. The same student cannot scan again.',
+          };
+        }
+        if (mode === 'check-in' && currentDemoStatus === 'CheckedIn') {
+          throw {
+            code: 'ALREADY_CHECKED_IN',
+            message:
+              'You have already checked in to this event. Please switch to Check-Out when leaving.',
+          };
+        }
+        if (mode === 'check-out' && !currentDemoStatus) {
+          throw {
+            code: 'NOT_CHECKED_IN',
+            message: 'You have not checked in to this event',
+          };
+        }
+
+        demoAttendanceStatusRef.current[selectedEventId] =
+          mode === 'check-out' ? 'CheckedOut' : 'CheckedIn';
+
         setScanOutcome({
           mode,
           token: parsed.token,
@@ -281,6 +308,15 @@ export const StudentQrScannerPage = () => {
         setScanState(SCAN_RESULT_STATES.SUCCESS);
       } catch (err) {
         const classified = classifyAttendanceScanError(err);
+        if (classified.isDuplicate) {
+          setDuplicatePopup(classified);
+          setScanToastAlert({
+            id: 'scan-duplicate-error',
+            type: 'error',
+            title: classified.title,
+            message: classified.detail,
+          });
+        }
         if (err?.code === 'GEOFENCE_VIOLATION') {
           setScanToastAlert({
             id: 'scan-geofence-error',
@@ -509,6 +545,7 @@ export const StudentQrScannerPage = () => {
     setScanState(SCAN_RESULT_STATES.IDLE);
     setScanOutcome(null);
     setScanToastAlert(null);
+    setDuplicatePopup(null);
     setManualPin('');
   };
 
@@ -520,6 +557,68 @@ export const StudentQrScannerPage = () => {
 
   return (
     <div className="max-w-lg mx-auto space-y-5 pb-12">
+      {/* Duplicate Scan Warning Popup Modal */}
+      {duplicatePopup && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="duplicate-scan-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-sm rounded-3xl bg-white border border-rose-200 shadow-2xl p-6 text-center space-y-4 animate-scale-pop">
+            <div className="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+              <AlertTriangle className="w-8 h-8" />
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-rose-600">
+                Duplicate Scan Blocked
+              </p>
+              <h2
+                id="duplicate-scan-title"
+                className="text-lg font-black text-surface-900"
+              >
+                {duplicatePopup.title}
+              </h2>
+              <p className="text-xs font-semibold text-surface-500 truncate">
+                {activeEvent?.title}
+              </p>
+              <p className="text-xs text-surface-700 leading-relaxed pt-1">
+                {duplicatePopup.detail}
+              </p>
+            </div>
+
+            <div className="px-3 py-2 rounded-xl bg-surface-50 border border-surface-200 text-[11px] text-surface-600">
+              {duplicatePopup.hint}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2 pt-1">
+              {duplicatePopup.duplicateType === 'checked_in' && (
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={() => {
+                    setMode('check-out');
+                    handleResetScan();
+                  }}
+                  className="flex-1 rounded-xl"
+                >
+                  Switch to Check-Out
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant={duplicatePopup.duplicateType === 'checked_in' ? 'secondary' : 'primary'}
+                onClick={handleResetScan}
+                className="flex-1 rounded-xl"
+              >
+                OK, Got It
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Floating Error / Accuracy Toast Banner (VT-FE-15) */}
       {activeToast && (
         <div className="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none">

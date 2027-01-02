@@ -201,6 +201,33 @@ export function classifyAttendanceScanError(err = {}) {
     };
   }
 
+  if (
+    code === 'ATTENDANCE_ALREADY_COMPLETED' ||
+    code === 'ALREADY_CHECKED_OUT' ||
+    msg.toLowerCase().includes('already checked in and checked out') ||
+    msg.toLowerCase().includes('already checked out')
+  ) {
+    return {
+      isDuplicate: true,
+      duplicateType: 'completed',
+      title: 'Already Scanned — Attendance Complete',
+      detail:
+        'You have already checked in and checked out of this event. The same student cannot scan again.',
+      hint: 'View your logged hours under My Events or Achievements',
+    };
+  }
+
+  if (code === 'ALREADY_CHECKED_IN' || msg.toLowerCase().includes('already checked in')) {
+    return {
+      isDuplicate: true,
+      duplicateType: 'checked_in',
+      title: 'Already Checked In',
+      detail:
+        'You have already scanned Check-In for this event. The same student cannot check in twice.',
+      hint: 'Switch to Check-Out mode when you finish volunteering',
+    };
+  }
+
   if (code === 'NOT_CHECKED_IN') {
     return {
       title: 'No Prior Check-In Found',

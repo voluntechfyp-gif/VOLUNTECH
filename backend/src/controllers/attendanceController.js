@@ -102,10 +102,21 @@ const checkIn = asyncHandler(async (req, res) => {
     throw new AppError('You must have an accepted RSVP to check in', 403, 'RSVP_NOT_ACCEPTED');
   }
 
-  // ── Idempotency: if already checked in, return existing ──
+  // ── Duplicate scan protection: block re-scanning Check-In after Check-In or Check-Out ──
   const existing = await AttendanceLog.findOne({ eventId, studentId });
   if (existing) {
-    return sendSuccess(res, existing, 'Already checked in');
+    if (existing.status === 'CheckedOut') {
+      throw new AppError(
+        'You have already checked in and checked out of this event. The same student cannot scan again.',
+        409,
+        'ATTENDANCE_ALREADY_COMPLETED'
+      );
+    }
+    throw new AppError(
+      'You have already checked in to this event. Please switch to Check-Out when leaving.',
+      409,
+      'ALREADY_CHECKED_IN'
+    );
   }
 
   // ── VT-BE-16: GPS Geofence & Anti-Spoofing Enforcement ──
@@ -213,9 +224,13 @@ const checkOut = asyncHandler(async (req, res) => {
     throw new AppError('You have not checked in to this event', 400, 'NOT_CHECKED_IN');
   }
 
-  // Idempotency: if already checked out, return existing
+  // Duplicate scan protection: block checking out a second time
   if (attendance.status === 'CheckedOut') {
-    return sendSuccess(res, attendance, 'Already checked out');
+    throw new AppError(
+      'You have already checked in and checked out of this event. The same student cannot scan again.',
+      409,
+      'ATTENDANCE_ALREADY_COMPLETED'
+    );
   }
 
   // ── VT-BE-16: GPS Geofence & Anti-Spoofing Enforcement ──
