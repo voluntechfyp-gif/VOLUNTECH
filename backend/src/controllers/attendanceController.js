@@ -117,8 +117,8 @@ const checkIn = asyncHandler(async (req, res) => {
     userLng,
     accuracy,
     eventCoordinates: event.location.coordinates,
-    maxDistance: 50, // 50m geofence
-    maxAccuracy: 20, // anti-spoofing threshold
+    maxDistance: 300, // 300m venue geofence
+    maxAccuracy: 250, // indoor-friendly GPS accuracy threshold
   });
 
   // Verify TOTP (allow ±1 step drift = 30 seconds tolerance)
@@ -227,8 +227,8 @@ const checkOut = asyncHandler(async (req, res) => {
     userLng,
     accuracy,
     eventCoordinates: event.location.coordinates,
-    maxDistance: 50,
-    maxAccuracy: 20,
+    maxDistance: 300,
+    maxAccuracy: 250,
   });
 
   // Verify TOTP

@@ -30,33 +30,33 @@ function test(name, fn) {
 
 console.log('\nVT-FE-15 Browser GPS Capture & Accuracy Verification Tests\n');
 
-test('Constants enforce strict 20m accuracy limit, 50m geofence, and required toast text', () => {
-  assert.equal(STRICT_ACCURACY_LIMIT_METERS, 20);
-  assert.equal(VENUE_GEOFENCE_RADIUS_METERS, 50);
+test('Constants enforce 250m accuracy limit, 300m geofence, and required toast text', () => {
+  assert.equal(STRICT_ACCURACY_LIMIT_METERS, 250);
+  assert.equal(VENUE_GEOFENCE_RADIUS_METERS, 300);
   assert.equal(OUT_OF_RANGE_TOAST_MESSAGE, 'Move closer to venue');
 });
 
-test('classifyGpsAccuracy strictly accepts <20m and rejects >=20m', () => {
+test('classifyGpsAccuracy strictly accepts <250m and rejects >=250m', () => {
   const excellent = classifyGpsAccuracy(6);
   assert.equal(excellent.isValid, true);
   assert.equal(excellent.tier, 'excellent');
 
-  const borderlineValid = classifyGpsAccuracy(19.9);
+  const borderlineValid = classifyGpsAccuracy(249.9);
   assert.equal(borderlineValid.isValid, true);
   assert.equal(borderlineValid.tier, 'good');
 
-  const exactLimitStrictFail = classifyGpsAccuracy(20);
+  const exactLimitStrictFail = classifyGpsAccuracy(250);
   assert.equal(exactLimitStrictFail.isValid, false);
   assert.equal(exactLimitStrictFail.tier, 'moderate');
 
-  const poor = classifyGpsAccuracy(85);
+  const poor = classifyGpsAccuracy(420);
   assert.equal(poor.isValid, false);
   assert.equal(poor.tier, 'poor');
 
   const invalid = classifyGpsAccuracy(-5);
   assert.equal(invalid.isValid, false);
 
-  const nonStrictBoundary = classifyGpsAccuracy(20, 20, false);
+  const nonStrictBoundary = classifyGpsAccuracy(250, 250, false);
   assert.equal(nonStrictBoundary.isValid, true);
 });
 
@@ -84,52 +84,52 @@ test('validateGpsCapture handles locating state when fix is missing or malformed
   assert.equal(malformed.state, GEOLOCATION_STATES.LOCATING);
 });
 
-test('validateGpsCapture blocks accuracy >= 20m and emits warning toast', () => {
-  const atTwenty = validateGpsCapture(
-    { latitude: 33.6844, longitude: 73.0479, accuracy: 20 },
+test('validateGpsCapture blocks accuracy >= 250m and emits warning toast', () => {
+  const atLimit = validateGpsCapture(
+    { latitude: 33.6844, longitude: 73.0479, accuracy: 250 },
     [73.0479, 33.6844]
   );
-  assert.equal(atTwenty.valid, false);
-  assert.equal(atTwenty.state, GEOLOCATION_STATES.LOW_ACCURACY);
-  assert.equal(atTwenty.toast?.type, 'warning');
-  assert.ok(atTwenty.message.includes('< 20m'));
+  assert.equal(atLimit.valid, false);
+  assert.equal(atLimit.state, GEOLOCATION_STATES.LOW_ACCURACY);
+  assert.equal(atLimit.toast?.type, 'warning');
+  assert.ok(atLimit.message.includes('< 250m'));
 
   const weakFix = validateGpsCapture(
-    { latitude: 33.6844, longitude: 73.0479, accuracy: 38 },
+    { latitude: 33.6844, longitude: 73.0479, accuracy: 310 },
     [73.0479, 33.6844]
   );
   assert.equal(weakFix.valid, false);
   assert.equal(weakFix.state, GEOLOCATION_STATES.LOW_ACCURACY);
-  assert.equal(weakFix.accuracy, 38);
+  assert.equal(weakFix.accuracy, 310);
 });
 
-test('validateGpsCapture emits "Move closer to venue" error toast when distance > 50m', () => {
-  // ~111m northward displacement from venue pin
+test('validateGpsCapture emits "Move closer to venue" error toast when distance > 300m', () => {
+  // ~445m northward displacement from venue pin
   const outOfRange = validateGpsCapture(
-    { latitude: 33.6854, longitude: 73.0479, accuracy: 11 },
+    { latitude: 33.6884, longitude: 73.0479, accuracy: 103 },
     [73.0479, 33.6844]
   );
   assert.equal(outOfRange.valid, false);
   assert.equal(outOfRange.state, GEOLOCATION_STATES.OUT_OF_RANGE);
-  assert.ok(outOfRange.distanceMeters > 50);
+  assert.ok(outOfRange.distanceMeters > 300);
   assert.equal(outOfRange.toast?.type, 'error');
   assert.equal(outOfRange.toast?.title, 'Move closer to venue');
   assert.ok(outOfRange.toast?.message.includes('Move closer to venue'));
 });
 
-test('validateGpsCapture passes strict <20m GPS fix inside 50m venue radius and without target coords', () => {
-  // ~19.9m accuracy, ~33m from venue -> passes both <20m and <=50m
+test('validateGpsCapture passes <250m GPS fix inside 300m venue radius and without target coords', () => {
+  // ~103m indoor campus accuracy, ~111m from venue -> passes both <250m and <=300m
   const readyFix = validateGpsCapture(
-    { latitude: 33.6847, longitude: 73.0479, accuracy: 19.9 },
+    { latitude: 33.6854, longitude: 73.0479, accuracy: 103 },
     [73.0479, 33.6844]
   );
   assert.equal(readyFix.valid, true);
   assert.equal(readyFix.state, GEOLOCATION_STATES.READY);
   assert.equal(readyFix.toast, null);
-  assert.ok(readyFix.distanceMeters <= 50);
+  assert.ok(readyFix.distanceMeters <= 300);
 
   // Generic single-fix lookup without venue targetCoordinates (MapboxPinDrop use case)
-  const genericFix = validateGpsCapture({ latitude: 33.6844, longitude: 73.0479, accuracy: 9 }, null);
+  const genericFix = validateGpsCapture({ latitude: 33.6844, longitude: 73.0479, accuracy: 103 }, null);
   assert.equal(genericFix.valid, true);
   assert.equal(genericFix.state, GEOLOCATION_STATES.READY);
   assert.equal(genericFix.distanceMeters, null);
@@ -154,7 +154,7 @@ test('classifyAttendanceScanError surfaces "Move closer to venue" hint for GEOFE
     code: 'GEOFENCE_VIOLATION',
     message: 'Student is 92m away from the event venue.',
   });
-  assert.ok(errInfo.title.includes('50m'));
+  assert.ok(errInfo.title.includes('300m'));
   assert.ok(errInfo.hint.includes('Move closer to venue'));
 });
 

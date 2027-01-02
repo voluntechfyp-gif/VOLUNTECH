@@ -9,10 +9,12 @@ import {
   validateGpsCapture,
   GEOLOCATION_STATES,
   OUT_OF_RANGE_TOAST_MESSAGE,
+  STRICT_ACCURACY_LIMIT_METERS,
+  VENUE_GEOFENCE_RADIUS_METERS,
 } from './geolocation.js';
 
-export const MAX_GEOFENCE_METERS = 50;
-export const MAX_GPS_ACCURACY_METERS = 20;
+export const MAX_GEOFENCE_METERS = VENUE_GEOFENCE_RADIUS_METERS;
+export const MAX_GPS_ACCURACY_METERS = STRICT_ACCURACY_LIMIT_METERS;
 export { calculateHaversineDistanceMeters };
 
 export const CAMERA_PERMISSION_STATES = {
@@ -177,7 +179,7 @@ export function classifyAttendanceScanError(err = {}) {
 
   if (code === 'GEOFENCE_VIOLATION' || msg.toLowerCase().includes('away from the event')) {
     return {
-      title: 'Outside 50m Venue Geofence',
+      title: `Outside ${MAX_GEOFENCE_METERS}m Venue Geofence`,
       detail: msg,
       hint: `${OUT_OF_RANGE_TOAST_MESSAGE} and stay within ${MAX_GEOFENCE_METERS}m of check-in`,
     };
@@ -187,7 +189,7 @@ export function classifyAttendanceScanError(err = {}) {
     return {
       title: 'GPS Signal Accuracy Too Low',
       detail: msg,
-      hint: 'Step near an open window or outdoors for ≤20m GPS lock',
+      hint: `Step near an open window or outdoors for ≤${MAX_GPS_ACCURACY_METERS}m GPS lock`,
     };
   }
 

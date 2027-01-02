@@ -35,20 +35,20 @@ function testQrPayloadParsing() {
   console.log('✓ QR TOTP payload parser passed all formats');
 }
 
-// 2. Test Haversine Distance & 50m / 20m Accuracy Geofence Enforcement
+// 2. Test Haversine Distance & 300m / 250m Accuracy Geofence Enforcement
 function testGeofenceAndAccuracyValidation() {
-  console.assert(MAX_GEOFENCE_METERS === 50 && MAX_GPS_ACCURACY_METERS === 20, 'Geofence limits mismatch backend');
+  console.assert(MAX_GEOFENCE_METERS === 300 && MAX_GPS_ACCURACY_METERS === 250, 'Geofence limits mismatch backend');
 
   // Event location in Islamabad [lng, lat]
   const eventCoords = [73.0479, 33.6844];
 
-  // Exact venue point with 8m GPS accuracy -> IN RANGE
+  // Exact/indoor campus point with 103m GPS accuracy -> IN RANGE
   const inRange = evaluateGeofenceStatus(
-    { latitude: 33.68445, longitude: 73.04795, accuracy: 8 },
+    { latitude: 33.6852, longitude: 73.04795, accuracy: 103 },
     eventCoords
   );
   console.assert(
-    inRange.ready === true && inRange.state === 'in_range' && inRange.distanceMeters < 15,
+    inRange.ready === true && inRange.state === 'in_range' && inRange.distanceMeters < 300,
     `Nearby venue fix must pass, got: ${JSON.stringify(inRange)}`
   );
 
@@ -58,25 +58,25 @@ function testGeofenceAndAccuracyValidation() {
     eventCoords
   );
   console.assert(
-    outOfRange.ready === false && outOfRange.state === 'out_of_range' && outOfRange.distanceMeters > 50,
-    `1km offset must fail 50m geofence, got: ${JSON.stringify(outOfRange)}`
+    outOfRange.ready === false && outOfRange.state === 'out_of_range' && outOfRange.distanceMeters > 300,
+    `1km offset must fail 300m geofence, got: ${JSON.stringify(outOfRange)}`
   );
 
-  // Poor GPS accuracy (35m > 20m threshold) -> LOW ACCURACY ANTI-SPOOFING BLOCK
+  // Poor GPS accuracy (350m > 250m threshold) -> LOW ACCURACY ANTI-SPOOFING BLOCK
   const weakAccuracy = evaluateGeofenceStatus(
-    { latitude: 33.6844, longitude: 73.0479, accuracy: 35 },
+    { latitude: 33.6844, longitude: 73.0479, accuracy: 350 },
     eventCoords
   );
   console.assert(
     weakAccuracy.ready === false && weakAccuracy.state === 'low_accuracy',
-    'Accuracy > 20m must fail anti-spoofing pre-check'
+    'Accuracy > 250m must fail anti-spoofing pre-check'
   );
 
   // Haversine known pair check
   const distZero = calculateHaversineDistanceMeters(33.6844, 73.0479, 33.6844, 73.0479);
   console.assert(distZero === 0, 'Identical coordinates must measure 0m');
 
-  console.log('✓ Client Haversine 50m geofence & <=20m GPS accuracy validation passed all checks');
+  console.log('✓ Client Haversine 300m geofence & <=250m GPS accuracy validation passed all checks');
 }
 
 // 3. Test Attendance Payload Construction & Camera/Scan State Enums
@@ -108,9 +108,9 @@ function testErrorClassification() {
   console.assert(expired.title.includes('Expired'), `Expected expired card title, got: ${expired.title}`);
 
   const geofence = classifyAttendanceScanError({
-    error: { code: 'GEOFENCE_VIOLATION', message: 'You are 140m away from the event location' },
+    error: { code: 'GEOFENCE_VIOLATION', message: 'You are 420m away from the event location' },
   });
-  console.assert(geofence.title.includes('50m'), 'Geofence error should surface 50m threshold');
+  console.assert(geofence.title.includes('300m'), 'Geofence error should surface 300m threshold');
 
   const notCheckedIn = classifyAttendanceScanError({
     error: { code: 'NOT_CHECKED_IN', message: 'You have not checked in to this event' },

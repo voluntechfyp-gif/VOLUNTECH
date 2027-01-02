@@ -4,8 +4,8 @@
  * 50m venue geofence checks, and "Move closer to venue" toast payloads.
  */
 
-export const STRICT_ACCURACY_LIMIT_METERS = 20;
-export const VENUE_GEOFENCE_RADIUS_METERS = 50;
+export const STRICT_ACCURACY_LIMIT_METERS = 250;
+export const VENUE_GEOFENCE_RADIUS_METERS = 300;
 export const OUT_OF_RANGE_TOAST_MESSAGE = 'Move closer to venue';
 
 export const GEOLOCATION_STATES = {
@@ -78,7 +78,7 @@ export function classifyGpsAccuracy(
 
   const isValid = strictLessThan ? numAccuracy < maxAccuracy : numAccuracy <= maxAccuracy;
 
-  if (numAccuracy <= 8 && isValid) {
+  if (numAccuracy <= 25 && isValid) {
     return {
       isValid: true,
       tier: 'excellent',
@@ -96,7 +96,7 @@ export function classifyGpsAccuracy(
     };
   }
 
-  if (numAccuracy <= 50) {
+  if (numAccuracy <= maxAccuracy + 100) {
     return {
       isValid: false,
       tier: 'moderate',
@@ -222,7 +222,7 @@ export function mapGeolocationError(err) {
         id: 'gps-permission-denied',
         type: 'error',
         title: 'Location Access Denied',
-        message: 'Allow browser Location access to verify your GPS accuracy (<20m).',
+        message: `Allow browser Location access to verify your GPS accuracy (<${STRICT_ACCURACY_LIMIT_METERS}m).`,
       },
     };
   }

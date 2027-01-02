@@ -59,8 +59,8 @@ export const MapboxPinDrop = ({
     clearToast: clearGpsToast,
   } = useGeolocation({
     autoStart: false,
-    maxAccuracy: 20,
-    strictLessThan: true,
+    maxAccuracy: 250,
+    strictLessThan: false,
     timeout: 8000,
   });
 

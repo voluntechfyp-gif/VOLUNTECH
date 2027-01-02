@@ -29,15 +29,15 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
 
 /**
  * Validates GPS location against event coordinates with anti-spoofing accuracy check.
- * Rejects if GPS accuracy > 20m or distance > 50m.
+ * Rejects if GPS accuracy > 250m or distance > 300m.
  *
  * @param {Object} params
  * @param {number} params.userLat - User latitude
  * @param {number} params.userLng - User longitude
  * @param {number} params.accuracy - User GPS accuracy in meters
  * @param {number[]} params.eventCoordinates - GeoJSON coordinates [longitude, latitude]
- * @param {number} [params.maxDistance=50] - Maximum allowable distance in meters (default 50m)
- * @param {number} [params.maxAccuracy=20] - Maximum allowable GPS accuracy in meters (default 20m)
+ * @param {number} [params.maxDistance=300] - Maximum allowable distance in meters (default 300m)
+ * @param {number} [params.maxAccuracy=250] - Maximum allowable GPS accuracy in meters (default 250m)
  * @returns {{ distance: number, accuracy: number }} Validated location details
  */
 function verifyGeofence({
@@ -45,8 +45,8 @@ function verifyGeofence({
   userLng,
   accuracy,
   eventCoordinates,
-  maxDistance = 50,
-  maxAccuracy = 20,
+  maxDistance = 300,
+  maxAccuracy = 250,
 }) {
   if (userLat === undefined || userLng === undefined) {
     throw new AppError(

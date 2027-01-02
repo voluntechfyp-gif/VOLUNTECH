@@ -204,8 +204,7 @@ export const StudentQrScannerPage = () => {
           if (!gpsFix) {
             throw {
               code: 'LOCATION_REQUIRED',
-              message:
-                'High-accuracy GPS fix is still acquiring. Wait for green GPS lock (<20m) and scan again.',
+              message: `High-accuracy GPS fix is still acquiring. Wait for green GPS lock (<${STRICT_ACCURACY_LIMIT_METERS}m) and scan again.`,
             };
           }
 
@@ -277,7 +276,7 @@ export const StudentQrScannerPage = () => {
           message:
             mode === 'check-out'
               ? `Checked out — ${activeEvent?.hoursAwarded || 4.0} hours pending university approval`
-              : 'Checked in successfully via rotating TOTP + <20m GPS lock (Demo)',
+              : `Checked in successfully via rotating TOTP + <${STRICT_ACCURACY_LIMIT_METERS}m GPS lock (Demo)`,
         });
         setScanState(SCAN_RESULT_STATES.SUCCESS);
       } catch (err) {
@@ -287,7 +286,9 @@ export const StudentQrScannerPage = () => {
             id: 'scan-geofence-error',
             type: 'error',
             title: OUT_OF_RANGE_TOAST_MESSAGE,
-            message: classified.detail || `${OUT_OF_RANGE_TOAST_MESSAGE} (within 50m geofence).`,
+            message:
+              classified.detail ||
+              `${OUT_OF_RANGE_TOAST_MESSAGE} (within ${VENUE_GEOFENCE_RADIUS_METERS}m geofence).`,
           });
         }
         setScanOutcome(classified);
@@ -497,7 +498,7 @@ export const StudentQrScannerPage = () => {
     const [lng, lat] = activeEvent?.location?.coordinates || [73.0479, 33.6844];
     setScanToastAlert(null);
     simulatePosition({
-      latitude: lat + 0.0011,
+      latitude: lat + 0.004,
       longitude: lng,
       accuracy: 11,
       timestamp: Date.now(),
@@ -661,7 +662,7 @@ export const StudentQrScannerPage = () => {
                 onClick={handleSimulateOutOfRangeGps}
                 className="px-2 py-0.5 rounded-lg bg-red-600/90 text-white text-[10px] font-bold hover:bg-red-700"
               >
-                Test &gt;50m
+                Test &gt;{VENUE_GEOFENCE_RADIUS_METERS}m
               </button>
             )}
           </div>
@@ -733,7 +734,7 @@ export const StudentQrScannerPage = () => {
                   Camera & GPS Access Needed
                 </h2>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  Point your mobile camera at the NGO&apos;s rotating 30-second QR display. VolunTech verifies your location within the 50m venue geofence.
+                  Point your mobile camera at the NGO&apos;s rotating 30-second QR display. VolunTech verifies your location within the {VENUE_GEOFENCE_RADIUS_METERS}m venue geofence.
                 </p>
               </div>
 
@@ -932,7 +933,7 @@ export const StudentQrScannerPage = () => {
                 Verifying Attendance...
               </p>
               <p className="text-xs text-slate-300">
-                Validating 30s TOTP signature &amp; 50m Haversine GPS geofence
+                Validating 30s TOTP signature &amp; {VENUE_GEOFENCE_RADIUS_METERS}m Haversine GPS geofence
               </p>
             </div>
           )}
@@ -1081,7 +1082,7 @@ export const StudentQrScannerPage = () => {
       <div className="flex items-center justify-center gap-2 text-[11px] text-surface-400 font-medium">
         <ShieldCheck className="w-4 h-4 text-brand-500 shrink-0" />
         <span>
-          Protected by 30s dynamic TOTP + 50m Haversine GPS anti-spoofing (&lt; 20m fix).
+          Protected by 30s dynamic TOTP + {VENUE_GEOFENCE_RADIUS_METERS}m Haversine GPS anti-spoofing (&lt; {STRICT_ACCURACY_LIMIT_METERS}m fix).
         </span>
       </div>
     </div>

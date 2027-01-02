@@ -477,7 +477,7 @@ export const NgoQrAttendancePage = () => {
               QR Attendance Management
             </h1>
             <p className="text-xs text-surface-500 mt-0.5">
-              30-second rotating TOTP check-in station with 50m GPS geofence validation.
+              30-second rotating TOTP check-in station with 300m GPS geofence validation.
             </p>
           </div>
         </div>
@@ -803,7 +803,7 @@ export const NgoQrAttendancePage = () => {
                 </span>
               </button>
               <span className="text-surface-400">
-                • Volunteers can scan this code using the VolunTech app (50m geofence, ≤20m GPS).
+                • Volunteers can scan this code using the VolunTech app (300m geofence, ≤250m GPS).
               </span>
             </div>
           </Card>
