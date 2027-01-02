@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const logger = require('../utils/logger');
+const { ensureDefaultUcpAdmin } = require('../utils/ensureUcpAdmin');
 
 /**
  * Connect to MongoDB Atlas or local MongoDB instance.
@@ -18,6 +19,7 @@ const connectDB = async () => {
   try {
     const conn = await mongoose.connect(uri);
     logger.info(`MongoDB Connected successfully: Host: ${conn.connection.host} | Database: ${conn.connection.name}`);
+    await ensureDefaultUcpAdmin();
   } catch (error) {
     logger.error(`MongoDB connection error: ${error.message}`);
     if (process.env.VERCEL) throw error;

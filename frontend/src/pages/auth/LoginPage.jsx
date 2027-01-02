@@ -347,7 +347,7 @@ export const LoginPage = () => {
             </button>
             <button
               type="button"
-              onClick={() => handleDemoFill('uniadmin@nust.edu.pk', 'UniAdminPassword123!')}
+              onClick={() => handleDemoFill('uniadmin@ucp.edu.pk', 'UniAdminPassword123!')}
               className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-colors"
             >
               🏛️ Uni Admin

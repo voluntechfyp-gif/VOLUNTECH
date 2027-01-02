@@ -8,6 +8,7 @@ const UniversityAdminProfile = require('../models/UniversityAdminProfile');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 const AppError = require('../utils/AppError');
+const { buildUniversityFilter } = require('../utils/universityAliases');
 
 /**
  * @route   GET /api/v1/events/:id/roster.csv
@@ -171,8 +172,8 @@ const getAdminStats = asyncHandler(async (req, res) => {
     universityName = req.query.university;
   }
 
-  // Student filter by university if applicable
-  const studentFilter = universityName ? { universityName } : {};
+  // Student filter by university (matching short & full campus names) if applicable
+  const studentFilter = buildUniversityFilter(universityName);
 
   const totalStudents = await StudentProfile.countDocuments(studentFilter);
 

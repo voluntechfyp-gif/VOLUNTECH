@@ -6,6 +6,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 const AppError = require('../utils/AppError');
 const { logAction } = require('../services/auditLogger');
+const { buildUniversityFilter } = require('../utils/universityAliases');
 const {
   aggregateStudentApprovedHours,
   checkAndAwardMilestoneBadges,
@@ -35,11 +36,10 @@ const getPendingApprovals = asyncHandler(async (req, res) => {
   const universityName = await getAdminUniversity(req);
   const { department, status = 'Pending', page = 1, limit = 20 } = req.query;
 
-  // Filter students by university (and department if specified)
-  const studentFilter = {};
-  if (universityName) {
-    studentFilter.universityName = universityName;
-  }
+  // Filter students by university (including short/long aliases) and department if specified
+  const studentFilter = {
+    ...buildUniversityFilter(universityName),
+  };
   if (department) {
     studentFilter.department = department;
   }

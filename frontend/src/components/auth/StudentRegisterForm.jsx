@@ -45,6 +45,7 @@ const DEFAULT_INTERESTS = [
 ];
 
 const POPULAR_UNIVERSITIES = [
+  'UCP',
   'FAST-NUCES',
   'NUST',
   'UAF',

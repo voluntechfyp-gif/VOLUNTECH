@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 const connectDB = require('../config/db');
 const logger = require('../utils/logger');
+const { ensureDefaultUcpAdmin } = require('../utils/ensureUcpAdmin');
 const {
   User,
   StudentProfile,
@@ -79,6 +80,8 @@ const seedDatabase = async () => {
     } else {
       logger.info(`[•] UniversityAdmin already exists: ${uniAdmin.email}`);
     }
+
+    await ensureDefaultUcpAdmin();
 
     // ── 2. Seed Master SkillTags Taxonomy ──────────────────────
     const masterSkills = [
@@ -288,10 +291,11 @@ const seedDatabase = async () => {
     logger.info('VOLUNTECH Master Seeding Completed! 🎉');
     logger.info('=============================================');
     logger.info('Demo Login Credentials:');
-    logger.info('1. SystemAdmin:  admin@voluntech.org       / AdminPassword123!');
-    logger.info('2. UniAdmin:     uniadmin@nust.edu.pk     / UniAdminPassword123!');
-    logger.info('3. NGO (Edhi):   contact@edhi.org.pk      / EdhiPassword123!');
-    logger.info('4. Student:      student@nust.edu.pk      / StudentPassword123!');
+    logger.info('1. SystemAdmin:    admin@voluntech.org       / AdminPassword123!');
+    logger.info('2. UniAdmin (UCP): uniadmin@ucp.edu.pk       / UniAdminPassword123!');
+    logger.info('3. UniAdmin (NUST):uniadmin@nust.edu.pk      / UniAdminPassword123!');
+    logger.info('4. NGO (Edhi):     contact@edhi.org.pk       / EdhiPassword123!');
+    logger.info('5. Student:        student@nust.edu.pk       / StudentPassword123!');
     logger.info('=============================================');
 
     await mongoose.connection.close();
